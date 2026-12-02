@@ -364,8 +364,9 @@
         userId: App.currentUser().id,
         userName: App.currentUser().name
       });
-      App.toast("Received " + txn.qty + " units. New stock level " + txn.remainingStock + ".", { title: txn.id + " recorded" });
-      App.navigate("#/history");
+      App.toast("Received " + txn.qty + " units. New stock level " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
+      var nextUrl = "#/stock-in?category=" + encodeURIComponent(part.categoryId);
+      if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
       return true;
     } catch (err) {
       return fail(qtyInput, err.message);
@@ -391,7 +392,8 @@
     if (!data.partId) return fail(partInput, "Select a sparepart.");
     if (!data.qty || Number(data.qty) < 1 || Math.floor(Number(data.qty)) !== Number(data.qty)) return fail(qtyInput, "Quantity must be a whole number of at least 1.");
     if (Number(data.qty) > stock) return fail(qtyInput, "Insufficient stock. Only " + stock + " " + (part ? part.unit : "units") + " available.");
-    if (String(data.problem || "").trim().length < 5) return fail(problemInput, "Describe the equipment problem in at least 5 characters.");
+    // Problem description is important for audit but shouldn't block urgent logging.
+    var problem = String(data.problem || "").trim();
 
     try {
       var txn = P.recordTransaction(db(), {
@@ -404,13 +406,15 @@
         technician: data.technician,
         approvedBy: data.approvedBy,
         reason: data.reason,
-        problem: String(data.problem || "").trim(),
+        problem: problem,
         remarks: String(data.remarks || "").trim(),
         userId: App.currentUser().id,
         userName: App.currentUser().name
       });
-      App.toast("Used " + txn.qty + " units. Remaining stock " + txn.remainingStock + ".", { title: txn.id + " recorded" });
-      App.navigate("#/history");
+      App.toast("Used " + txn.qty + " units. Remaining stock " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
+      // Stay on stock-out with same category/equipment for fast consecutive logging
+      var nextUrl = "#/stock-out?category=" + encodeURIComponent(part.categoryId) + "&equipment=" + encodeURIComponent(data.equipmentId);
+      if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
       return true;
     } catch (err) {
       return fail(qtyInput, err.message);

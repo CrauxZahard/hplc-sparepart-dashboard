@@ -28,7 +28,10 @@
       '<span class="watch-rank' + (row.status === "out" ? " out" : "") + '">' + String(index + 1).padStart(2, "0") + "</span>" +
       '<span class="watch-main"><strong>' + esc(p.name) + "</strong><small>" + esc(p.partNumber) + " &middot; " + esc(row.category.shortName) + "</small></span>" +
       '<span class="watch-value"><strong>' + P.fmtNumber(row.stock) + " / " + P.fmtNumber(p.minStock) + "</strong><small>stock / min</small></span>" +
-      '<button class="btn btn-secondary btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(p.id) + '">Receive</button>' +
+      '<div style="display:flex;gap:4px;flex:none">' +
+        (row.stock > 0 ? '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-out?part=' + esc(p.id) + '">Use</button>' : '') +
+        '<button class="btn btn-secondary btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(p.id) + '">Receive</button>' +
+      '</div>' +
     "</div>";
   }
 
@@ -95,6 +98,43 @@
     "</div>" +
 
     '<div class="dash-grid">' +
+      '<section class="panel span-8" aria-labelledby="pWatch">' +
+        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pWatch">Needs attention now</h2><p class="panel-sub">Low / out-of-stock parts that may block analysis. Reorder or receive immediately.</p></div>' +
+        '<div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/inventory?status=attention">All items' + icon("chevron-right") + "</a></div></div>" +
+        '<div class="panel-body">' +
+          (attentionRows.length
+            ? '<div class="watch-list">' + attentionRows.map(watchItem).join("") + "</div>"
+            : H.emptyBlock("Stock is healthy", "No items are currently at or below minimum stock. You can focus on analysis.", "check-circle")) +
+        "</div>" +
+      "</section>" +
+
+      '<section class="panel span-4" aria-labelledby="pStock">' +
+        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pStock">Stock status</h2><p class="panel-sub">All sparepart lines</p></div></div>' +
+        '<div class="panel-body"><div class="chart-wrap" id="chartStock"></div>' +
+          '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">' +
+            '<span style="font-size:10px;color:var(--muted)">' + attention + " item" + (attention === 1 ? "" : "s") + " need attention</span>" +
+            '<a class="btn btn-secondary btn-sm" href="#/inventory?status=attention">Open monitoring</a>' +
+          "</div>" +
+        "</div>" +
+      "</section>" +
+
+      '<section class="panel span-12" aria-labelledby="pRecent">' +
+        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pRecent">Recent stock movement</h2><p class="panel-sub">Latest recorded transactions &middot; confirm your replacement was logged</p></div>' +
+        '<div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/history">View history' + icon("chevron-right") + "</a></div></div>" +
+        '<div class="panel-body flush"><div class="table-scroll"><table class="data-table" style="min-width:760px">' +
+          "<thead><tr><th>Transaction</th><th>Date</th><th>Type</th><th>Sparepart</th><th>Category</th><th class=\"num\">Qty</th><th class=\"num\">Stock after</th><th>User</th></tr></thead><tbody>" +
+          recent.map(function (t) {
+            var part = P.partOf(db, t.partId);
+            var cat = P.categoryOf(db, t.categoryId);
+            return '<tr class="clickable" tabindex="0" data-action="open-txn" data-id="' + esc(t.id) + '">' +
+              '<td class="mono">' + esc(t.id) + "</td><td>" + esc(P.fmtDate(t.date)) + "</td><td>" + H.txnType(t) + "</td>" +
+              "<td>" + H.partCell(part) + "</td><td>" + H.categoryChip(cat) + "</td>" +
+              '<td class="num strong">' + (t.type === "IN" ? "+" : "-") + P.fmtNumber(t.qty) + "</td>" +
+              '<td class="num">' + P.fmtNumber(t.remainingStock) + "</td><td>" + esc(t.user || "-") + "</td></tr>";
+          }).join("") +
+        "</tbody></table></div></div>" +
+      "</section>" +
+
       '<section class="panel span-7" aria-labelledby="pMonthly">' +
         '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pMonthly">Monthly sparepart usage</h2><p class="panel-sub">Units consumed per month &middot; all categories</p></div>' +
         '<div class="panel-actions"><div class="segmented" role="group" aria-label="Chart period">' +
@@ -119,43 +159,6 @@
         '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pTrend">Monthly replacement trends</h2><p class="panel-sub">Replacement quantity by HPLC category &middot; last 6 months</p></div></div>' +
         '<div class="panel-body"><div class="chart-wrap" id="chartTrend"></div></div>' +
       "</section>" +
-
-      '<section class="panel span-4" aria-labelledby="pStock">' +
-        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pStock">Inventory stock status</h2><p class="panel-sub">Current status of all sparepart lines</p></div></div>' +
-        '<div class="panel-body"><div class="chart-wrap" id="chartStock"></div>' +
-          '<div style="margin-top:12px;padding-top:12px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:8px">' +
-            '<span style="font-size:10px;color:var(--muted)">' + attention + " item" + (attention === 1 ? "" : "s") + " need attention</span>" +
-            '<a class="btn btn-secondary btn-sm" href="#/inventory?status=attention">Open monitoring</a>' +
-          "</div>" +
-        "</div>" +
-      "</section>" +
-
-      '<section class="panel span-8" aria-labelledby="pWatch">' +
-        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pWatch">Reorder watchlist</h2><p class="panel-sub">Automatic recommendations based on minimum and maximum stock</p></div>' +
-        '<div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/inventory">All items' + icon("chevron-right") + "</a></div></div>" +
-        '<div class="panel-body">' +
-          (attentionRows.length
-            ? '<div class="watch-list">' + attentionRows.map(watchItem).join("") + "</div>"
-            : H.emptyBlock("Stock is healthy", "No items are currently at or below minimum stock. Reorder recommendations will appear here.", "check-circle")) +
-        "</div>" +
-      "</section>" +
-
-      '<section class="panel span-12" aria-labelledby="pRecent">' +
-        '<div class="panel-head"><div class="panel-head-copy"><h2 class="panel-title" id="pRecent">Recent stock movement</h2><p class="panel-sub">Latest recorded transactions &middot; complete audit trail</p></div>' +
-        '<div class="panel-actions"><a class="btn btn-ghost btn-sm" href="#/history">View history' + icon("chevron-right") + "</a></div></div>" +
-        '<div class="panel-body flush"><div class="table-scroll"><table class="data-table" style="min-width:760px">' +
-          "<thead><tr><th>Transaction</th><th>Date</th><th>Type</th><th>Sparepart</th><th>Category</th><th class=\"num\">Qty</th><th class=\"num\">Stock after</th><th>User</th></tr></thead><tbody>" +
-          recent.map(function (t) {
-            var part = P.partOf(db, t.partId);
-            var cat = P.categoryOf(db, t.categoryId);
-            return '<tr class="clickable" tabindex="0" data-action="open-txn" data-id="' + esc(t.id) + '">' +
-              '<td class="mono">' + esc(t.id) + "</td><td>" + esc(P.fmtDate(t.date)) + "</td><td>" + H.txnType(t) + "</td>" +
-              "<td>" + H.partCell(part) + "</td><td>" + H.categoryChip(cat) + "</td>" +
-              '<td class="num strong">' + (t.type === "IN" ? "+" : "-") + P.fmtNumber(t.qty) + "</td>" +
-              '<td class="num">' + P.fmtNumber(t.remainingStock) + "</td><td>" + esc(t.user || "-") + "</td></tr>";
-          }).join("") +
-        "</tbody></table></div></div>" +
-      "</section>" +
     "</div>" +
     '<p style="margin-top:18px;font-size:9.5px;color:var(--muted-2);display:flex;align-items:center;gap:5px">' + icon("shield") + "Stock is derived automatically from the transaction ledger. Direct stock edits are not permitted.</p>";
   };
@@ -179,7 +182,10 @@
         '<td class="num">' + P.fmtNumber(r.part.minStock) + " / " + P.fmtNumber(r.part.maxStock) + "</td>" +
         '<td class="num">' + esc(P.fmtCurrency(r.part.unitPrice)) + "</td>" +
         "<td>" + H.statusPill(r.status) + "</td>" +
-        '<td class="num">' + icon("chevron-right") + "</td>" +
+        '<td><div style="display:flex;gap:4px;justify-content:flex-end">' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-out?part=' + esc(r.part.id) + '" title="Record usage">' + icon("out") + '</button>' +
+          '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '" title="Receive stock">' + icon("in") + '</button>' +
+        '</div></td>' +
       "</tr>";
     }).join("") : '<tr><td colspan="9">' + H.emptyBlock("No spareparts match these filters", "Try a different search or reset the category and status filters.", "search") + "</td></tr>";
 
@@ -363,7 +369,8 @@
     var selected = (route.query.part && P.partOf(db, route.query.part)) || partList[0];
     if (selected && selected.categoryId !== categoryId) selected = partList[0];
     var eqList = db.equipment.filter(function (e) { return e.categoryId === categoryId; });
-    var selectedEq = eqList[0];
+    var selectedEq = (route.query.equipment && P.equipmentOf(db, route.query.equipment)) || eqList[0];
+    if (selectedEq && selectedEq.categoryId !== categoryId) selectedEq = eqList[0];
     var techs = db.users.filter(function (u) { return u.role === "technician"; });
     var admins = db.users.filter(function (u) { return u.role === "admin"; });
     var catOptions = cats.map(function (c) {
@@ -400,7 +407,7 @@
           '<div class="form-grid">' +
             '<div class="field"><label for="soReason">Reason for replacement <span class="req">*</span></label><select class="select" id="soReason" name="reason">' + reasonOptions + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soTechnician">Technician <span class="req">*</span></label><select class="select" id="soTechnician" name="technician">' + techs.map(function (t) { return '<option value="' + esc(t.name) + '"' + (t.id === App.currentUser().id ? " selected" : "") + ">" + esc(t.name) + " - " + esc(t.title) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field span-2"><label for="soProblem">Equipment problem / failure description <span class="req">*</span></label><textarea class="textarea" id="soProblem" name="problem" placeholder="Describe the symptom, system suitability result, pressure reading, leak location..." required></textarea><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
+            '<div class="field span-2"><label for="soProblem">Equipment problem / failure description <span class="optional">optional, recommended</span></label><textarea class="textarea" id="soProblem" name="problem" placeholder="e.g. Pressure fluctuation at 180 bar, leak observed at pump head; replaced after confirming with test injection."></textarea><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soApproved">Approved by <span class="req">*</span></label><select class="select" id="soApproved" name="approvedBy">' + admins.map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + " - " + esc(a.title) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soRemarks">Remarks <span class="optional">optional</span></label><input class="input" id="soRemarks" name="remarks" placeholder="Post-replacement verification, test injection result..."></div>' +
           "</div>" +

@@ -35,6 +35,7 @@
         '<td class="num">' + esc(cover) + "</td>" +
         '<td class="num">' + (r.reorder ? '<strong style="color:' + (r.status === "out" ? "#b91c1c" : "#b45309") + '">' + P.fmtNumber(r.reorder) + "</strong>" : '<span style="color:var(--muted-2)">-</span>') + "</td>" +
         '<td><div style="display:flex;gap:4px;justify-content:flex-end">' +
+          (r.stock > 0 ? '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-out?part=' + esc(r.part.id) + '">Use</button>' : '') +
           '<button class="btn btn-secondary btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '">Receive</button>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-action="open-part" data-id="' + esc(r.part.id) + '" aria-label="View ' + esc(r.part.name) + '">' + icon("eye") + "</button>" +
         "</div></td>" +
@@ -266,7 +267,7 @@
     var lowTable = lowRows.length
       ? '<div class="table-scroll"><table class="data-table" style="min-width:720px"><thead><tr><th>Sparepart</th><th>Equipment</th><th class="num">Stock</th><th class="num">Min</th><th class="num">Max</th><th>Status</th><th class="num">Reorder qty</th><th></th></tr></thead><tbody>' +
         lowRows.map(function (r) {
-          return "<tr><td>" + H.partCell(r.part) + "</td><td>" + esc(r.part.equipment) + '</td><td class="num strong">' + r.stock + '</td><td class="num">' + r.part.minStock + '</td><td class="num">' + r.part.maxStock + "</td><td>" + H.statusPill(r.status) + '</td><td class="num strong">' + r.reorderQty + '</td><td><button class="btn btn-secondary btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '">Receive</button></td></tr>';
+          return "<tr><td>" + H.partCell(r.part) + "</td><td>" + esc(r.part.equipment) + '</td><td class="num strong">' + r.stock + '</td><td class="num">' + r.part.minStock + '</td><td class="num">' + r.part.maxStock + "</td><td>" + H.statusPill(r.status) + '</td><td class="num strong">' + r.reorderQty + '</td><td><div style="display:flex;gap:4px;justify-content:flex-end">' + (r.stock > 0 ? '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-out?part=' + esc(r.part.id) + '">Use</button>' : '') + '<button class="btn btn-secondary btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '">Receive</button></div></td></tr>';
         }).join("") + "</tbody></table></div>"
       : H.emptyBlock("No low stock alerts", "Every sparepart line in this category is above its minimum level.", "check-circle");
 
