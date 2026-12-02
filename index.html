@@ -70,10 +70,52 @@
   <button class="sidebar-scrim" type="button" data-action="close-sidebar" tabindex="-1" aria-label="Close navigation menu"></button>
 
   <div class="app-shell" id="appShell">
-    <div id="sidebarMount"></div>
+    <div id="sidebarMount">
+      <aside class="sidebar" aria-hidden="true">
+        <div class="sidebar-inner">
+          <div class="brand"><span class="brand-mark" style="opacity:.5"></span><span class="brand-text"><strong style="opacity:.5">HPLC Sparepart</strong><small style="opacity:.4">Loading...</small></span></div>
+          <div style="padding:16px 14px;display:flex;flex-direction:column;gap:10px">
+            <div class="skel skel-text" style="width:60%;height:8px;opacity:.3"></div>
+            <div class="skel skel-text" style="height:34px;border-radius:9px;opacity:.2"></div>
+            <div class="skel skel-text" style="height:34px;border-radius:9px;opacity:.2"></div>
+            <div class="skel skel-text" style="height:34px;border-radius:9px;opacity:.2"></div>
+            <div class="skel skel-text" style="height:34px;border-radius:9px;opacity:.15"></div>
+            <div class="skel skel-text" style="height:34px;border-radius:9px;opacity:.15"></div>
+          </div>
+        </div>
+      </aside>
+    </div>
     <div class="main-shell">
-      <header class="topbar" id="topbarMount"></header>
-      <main class="content" id="view" tabindex="-1"></main>
+      <header class="topbar" id="topbarMount">
+        <div class="skel" style="width:36px;height:36px;border-radius:9px;flex:none"></div>
+        <div class="skel skel-text" style="width:180px;height:10px"></div>
+        <div class="topbar-spacer"></div>
+        <div class="skel" style="width:250px;height:36px;border-radius:9px"></div>
+        <div class="skel" style="width:36px;height:36px;border-radius:9px"></div>
+      </header>
+      <main class="content" id="view" tabindex="-1">
+        <div class="skel-page-head">
+          <div class="left">
+            <div class="skel skel-text sm" style="width:140px"></div>
+            <div class="skel skel-text xl" style="width:280px"></div>
+            <div class="skel skel-text" style="width:min(520px,100%);height:10px"></div>
+          </div>
+          <div class="actions"><div class="skel skel-btn"></div><div class="skel skel-btn"></div></div>
+        </div>
+        <div class="kpi-grid" style="margin-bottom:16px">
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
+        </div>
+        <div class="dash-grid">
+          <div class="panel span-8 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:160px;height:13px"></div><div class="skel skel-text sm" style="width:240px"></div></div></div><div class="skel skel-chart sm"></div></div>
+          <div class="panel span-4 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:120px;height:13px"></div><div class="skel skel-text sm" style="width:160px"></div></div></div><div class="skel skel-chart sm"></div></div>
+          <div class="panel span-12 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:180px;height:13px"></div><div class="skel skel-text sm" style="width:280px"></div></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div></div>
+        </div>
+      </main>
     </div>
   </div>
 

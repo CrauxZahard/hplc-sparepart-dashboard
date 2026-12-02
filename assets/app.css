@@ -3973,3 +3973,79 @@ svg {
     break-inside: avoid;
   }
 }
+
+/* =========================================================
+   Skeleton loading
+   ========================================================= */
+@keyframes skel-shimmer {
+  0% { background-position: -400px 0; }
+  100% { background-position: 400px 0; }
+}
+
+.skel {
+  background: linear-gradient(90deg, #e8edf3 25%, #f3f7fa 37%, #e8edf3 63%);
+  background-size: 800px 100%;
+  animation: skel-shimmer 1.4s linear infinite;
+  border-radius: 6px;
+}
+
+.skel-text { height: 12px; width: 100%; }
+.skel-text.sm { height: 9px; }
+.skel-text.lg { height: 16px; }
+.skel-text.xl { height: 28px; width: 180px; border-radius: 8px; }
+.skel-chip { height: 22px; width: 72px; border-radius: 999px; }
+.skel-btn { height: 38px; width: 120px; border-radius: 9px; }
+.skel-icon { width: 30px; height: 30px; border-radius: 8px; flex: none; }
+.skel-circle { border-radius: 50%; }
+
+.skel-kpi {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 15px;
+}
+.skel-kpi .skel-top { display: flex; justify-content: space-between; margin-bottom: 12px; }
+.skel-kpi .skel-value { height: 26px; width: 90px; margin: 8px 0; border-radius: 7px; }
+
+.skel-panel {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 16px 18px;
+}
+.skel-panel-head { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 14px; }
+.skel-panel-head .skel-lines { display: flex; flex-direction: column; gap: 6px; }
+.skel-chart { height: 220px; width: 100%; border-radius: 10px; }
+.skel-chart.sm { height: 160px; }
+.skel-table-row { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr 0.7fr 0.6fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid #eef2f6; }
+.skel-table-row:last-child { border-bottom: 0; }
+
+.skel-page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 19px; }
+.skel-page-head .left { display: flex; flex-direction: column; gap: 8px; }
+.skel-page-head .actions { display: flex; gap: 8px; }
+
+.content-loading { animation: contentFadeIn 180ms ease-out; }
+@keyframes contentFadeIn { from { opacity: 0.6; } to { opacity: 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .skel { animation: none; background: #e8edf3; }
+  .content-loading { animation: none; }
+}
+
+/* Empty chart containers show skeleton until charts render */
+.chart-wrap:empty {
+  position: relative;
+  min-height: 220px;
+}
+.chart-wrap:empty::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #e8edf3 25%, #f3f7fa 37%, #e8edf3 63%);
+  background-size: 800px 100%;
+  animation: skel-shimmer 1.4s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .chart-wrap:empty::after { animation: none; background: #e8edf3; }
+}

@@ -432,7 +432,11 @@
     var view = document.getElementById("view");
     var builder = App.views[route.page] || App.views.notfound;
     try {
+      view.classList.remove("content-loading");
       view.innerHTML = builder(route);
+      // retrigger fade-in for perceived smoothness
+      void view.offsetWidth;
+      view.classList.add("content-loading");
     } catch (err) {
       view.innerHTML = pageHead({ title: "Something went wrong", eyebrow: "System", icon: "alert" }) +
         '<div class="card" style="padding:24px"><p style="font-size:12px;color:#64748b">' + esc(String(err && err.message ? err.message : err)) + "</p></div>";
