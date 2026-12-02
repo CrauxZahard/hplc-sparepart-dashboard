@@ -106,7 +106,7 @@
       var part = P.partOf(db, t.partId);
       var cat = P.categoryOf(db, t.categoryId);
       return '<tr class="clickable" tabindex="0" data-action="open-txn" data-id="' + esc(t.id) + '">' +
-        '<td class="mono">' + esc(t.id) + "</td>" +
+        '<td class="mono"><span class="copy-wrap"><span>' + esc(t.id) + '</span><button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(t.id) + '" aria-label="Copy transaction ID" title="Copy transaction ID">' + icon("copy") + '</button></span></td>' +
         "<td>" + esc(P.fmtDate(t.date)) + "</td>" +
         "<td>" + H.txnType(t) + "</td>" +
         "<td>" + H.partCell(part) + "</td>" +

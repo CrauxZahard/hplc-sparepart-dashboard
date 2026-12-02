@@ -94,7 +94,7 @@
   }
 
   function partCell(part) {
-    return '<div class="cell-part"><strong>' + esc(part.name) + "</strong><small>" + esc(part.partNumber) + "</small></div>";
+    return '<div class="cell-part"><strong>' + esc(part.name) + '</strong><small class="copy-wrap"><span>' + esc(part.partNumber) + '</span><button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(part.partNumber) + '" aria-label="Copy part number" title="Copy part number">' + icon('copy') + '</button></small></div>';
   }
 
   function stockMeter(part, stock) {
@@ -646,7 +646,11 @@
     supplierLabel: supplierLabel,
     categoryStats: categoryStats,
     stockCounts: stockCounts,
-    initials: initials
+    initials: initials,
+    copyBtn: function (text, label) {
+      if (!text) return '';
+      return '<button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(text) + '" aria-label="' + esc(label || 'Copy to clipboard') + '" title="Copy">' + icon('copy') + '</button>';
+    }
   };
 
   global.HPLCApp = App;

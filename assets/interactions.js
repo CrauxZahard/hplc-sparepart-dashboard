@@ -90,7 +90,7 @@
           "<div><span>Status</span><strong style=\"font-size:11px\">" + esc(P.statusMeta(status).label) + "</strong></div>" +
         "</div>" +
         '<div class="detail-grid three">' +
-          "<div class=\"detail-item\"><span>Item ID</span><strong class=\"mono\">" + esc(part.id) + "</strong></div>" +
+          '<div class="detail-item"><span>Item ID</span><strong class="copy-wrap"><span class="mono">' + esc(part.id) + '</span><button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(part.id) + '" aria-label="Copy item ID" title="Copy">' + icon('copy') + '</button></strong></div>' +
           "<div class=\"detail-item\"><span>HPLC category</span><strong>" + esc(cat.name) + "</strong></div>" +
           "<div class=\"detail-item\"><span>Equipment</span><strong>" + esc(part.equipment) + "</strong></div>" +
           "<div class=\"detail-item\"><span>Location</span><strong>" + esc(part.location) + "</strong></div>" +
@@ -128,13 +128,13 @@
     var eq = t.equipmentId ? P.equipmentOf(db(), t.equipmentId) : null;
     var supplier = t.supplierId ? P.supplierOf(db(), t.supplierId) : null;
     var items = [
-      ["Transaction ID", '<span class="mono">' + esc(t.id) + "</span>"],
+      ["Transaction ID", '<span class="copy-wrap"><span class="mono">' + esc(t.id) + '</span><button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(t.id) + '" aria-label="Copy transaction ID" title="Copy">' + icon('copy') + '</button></span>'],
       ["Type", H.txnType(t)],
       ["Date", esc(P.fmtDate(t.date))],
       ["Recorded at", esc(P.fmtDateTime(t.createdAt))],
       ["HPLC category", esc(cat ? cat.name : "-")],
       ["Sparepart", esc(part ? part.name : t.partId)],
-      ["Part number", '<span class="mono">' + esc(part ? part.partNumber : "-") + "</span>"],
+      ["Part number", '<span class="copy-wrap"><span class="mono">' + esc(part ? part.partNumber : "-") + '</span>' + (part ? '<button class="copy-btn" type="button" data-action="copy" data-copy-text="' + esc(part.partNumber) + '" aria-label="Copy part number" title="Copy">' + icon('copy') + '</button>' : '') + '</span>'],
       ["Quantity", (t.type === "IN" ? "+" : "-") + P.fmtNumber(t.qty) + " " + esc(part ? part.unit : "")],
       ["Previous stock", P.fmtNumber(t.previousStock)],
       ["Remaining stock", P.fmtNumber(t.remainingStock)],
@@ -681,6 +681,25 @@
     state().reports.selected = el.getAttribute("data-report") || "low-stock";
     if (state().route.page === "reports") App.render();
     else App.navigate("#/reports");
+  };
+
+  App.handlers["copy"] = function (el) {
+    var text = el.getAttribute("data-copy-text") || "";
+    if (!text) return;
+    function done() {
+      el.classList.add("copied");
+      var orig = el.innerHTML;
+      el.innerHTML = icon("check");
+      el.setAttribute("aria-label", "Copied");
+      setTimeout(function () { el.classList.remove("copied"); el.innerHTML = orig; el.setAttribute("aria-label", "Copy to clipboard"); }, 1400);
+    }
+    function fallbackCopy(t) {
+      var ta = document.createElement("textarea"); ta.value = t; ta.style.position = "fixed"; ta.style.opacity = "0";
+      document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); } catch (e) {} ta.remove();
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done).catch(function () { fallbackCopy(text); done(); });
+    } else { fallbackCopy(text); done(); }
   };
 
   App.handlers["download-report"] = function (el) { downloadReport(el.getAttribute("data-format")); };

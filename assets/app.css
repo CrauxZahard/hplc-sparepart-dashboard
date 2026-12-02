@@ -4049,3 +4049,26 @@ svg {
 @media (prefers-reduced-motion: reduce) {
   .chart-wrap:empty::after { animation: none; background: #e8edf3; }
 }
+
+/* Copy button (ui-moments inspired micro-interaction) */
+.copy-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--muted-2);
+  cursor: pointer;
+  vertical-align: middle;
+  transition: color 140ms var(--ease), background 140ms var(--ease), border-color 140ms var(--ease), transform 140ms var(--ease);
+}
+.copy-btn:hover { color: var(--accent); background: var(--accent-soft); border-color: var(--accent-line); }
+.copy-btn:active { transform: scale(0.94); }
+.copy-btn.copied { color: var(--green); background: var(--green-soft); border-color: #a7f3d0; }
+.copy-btn .icon { width: 13px; height: 13px; }
+.copy-wrap { display: inline-flex; align-items: center; gap: 4px; min-width: 0; }
+.copy-wrap > span, .copy-wrap > strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
