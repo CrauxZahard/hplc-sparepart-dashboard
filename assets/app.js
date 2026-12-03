@@ -14,7 +14,7 @@
   var state = {
     route: { page: "dashboard", param: "", query: {} },
     dashboardMonths: 6,
-    master: { q: "", category: "all", status: "all", sort: "name", dir: "asc", page: 1 },
+    master: { q: "", category: "all", status: "all", equipment: "all", location: "all", sort: "name", dir: "asc", page: 1 },
     history: { q: "", type: "all", category: "all", from: "", to: "", sort: "date", dir: "desc", page: 1 },
     inventory: { q: "", status: "all", category: "all" },
     reports: { selected: "monthly-usage", from: "", to: "", category: "all", q: "" },
@@ -160,6 +160,21 @@
   }
 
   /* ---------------- filtering ---------------- */
+  /* Spareparts are tagged with a module ("Pump LC-20AD", "Detector", ...).
+     Collapse that into the few groups a technician actually filters by. */
+  function equipmentGroup(part) {
+    var e = String(part.equipment || "").toLowerCase();
+    if (e.indexOf("pump") > -1) return "pump";
+    if (e.indexOf("autosampler") > -1) return "autosampler";
+    if (e.indexOf("detector") > -1) return "detector";
+    return "other";
+  }
+
+  function cabinetOf(part) {
+    var m = /^Cabinet\s+([A-Za-z])\b/.exec(String(part.location || ""));
+    return m ? "Cabinet " + m[1].toUpperCase() : "";
+  }
+
   function masterRows() {
     var s = state.master;
     var stock = P.stockMap(db);
@@ -181,6 +196,12 @@
     if (s.category !== "all") rows = rows.filter(function (r) { return r.part.categoryId === s.category; });
     if (s.status === "attention") rows = rows.filter(function (r) { return r.status !== "normal"; });
     else if (s.status !== "all") rows = rows.filter(function (r) { return r.status === s.status; });
+    if (s.equipment && s.equipment !== "all") {
+      rows = rows.filter(function (r) { return equipmentGroup(r.part) === s.equipment; });
+    }
+    if (s.location && s.location !== "all") {
+      rows = rows.filter(function (r) { return cabinetOf(r.part) === s.location; });
+    }
     var key = s.sort;
     var dir = s.dir;
     rows.sort(function (a, b) {
@@ -648,6 +669,8 @@
     supplierLabel: supplierLabel,
     categoryStats: categoryStats,
     stockCounts: stockCounts,
+    equipmentGroup: equipmentGroup,
+    cabinetOf: cabinetOf,
     initials: initials,
     copyBtn: function (text, label) {
       if (!text) return '';

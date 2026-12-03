@@ -34,6 +34,18 @@ It never leaves an endless shimmer. If you see the error card, reload; if it
 persists, check that the file server is still running and that the tunnel is
 healthy (`tailscale serve status`, `tailscale funnel status`).
 
+### After editing CSS or JS
+
+Asset URLs in `index.html` carry `?v=YYYYMMDDx`. Bump that version whenever a
+file in `assets/` changes:
+
+```powershell
+(Get-Content index.html -Raw).Replace('?v=20261203f','?v=20261204a') | Set-Content index.html
+```
+
+This guarantees a browser can never pair new HTML with an old cached stylesheet
+(the cause of an unstyled-but-functional page on a phone).
+
 ## Scope & instruments
 
 Three separate HPLC instrument families are tracked independently. **Identical part numbers are never merged across categories** — each category keeps its own stock lines.

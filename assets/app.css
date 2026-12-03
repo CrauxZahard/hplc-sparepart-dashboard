@@ -1,4 +1,4 @@
-/* =========================================================
+﻿/* =========================================================
    HPLC Sparepart Inventory & Usage Tracking Dashboard
    Design system: navy / white / teal, precision-lab interface
    ========================================================= */
@@ -4360,3 +4360,74 @@ body.simple-mode .content { max-width: 960px; padding: 26px 18px 72px; }
   vertical-align: 1px;
   white-space: nowrap;
 }
+
+/* Master filters: equipment group + cabinet */
+.filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 22px;
+  padding: 10px 16px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface-2);
+}
+.filter-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.filter-label {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--muted-2);
+  white-space: nowrap;
+}
+.filter-bar .segmented { background: #fff; }
+.filter-bar .segmented button { height: 26px; padding: 0 8px; }
+.filter-bar .segmented button .count { margin-left: 4px; }
+
+@media (max-width: 720px) {
+  .filter-bar { gap: 8px 14px; padding: 10px 12px; }
+  .filter-group { gap: 6px; }
+  .filter-label { font-size: 8.5px; }
+  .filter-bar .segmented button { height: 25px; padding: 0 7px; font-size: 10px; }
+}
+
+/* Master table: keep column density on desktop, fold equipment into the
+   sparepart cell on phones so the filter result is visible without scrolling. */
+.master-table { min-width: 930px; }
+.master-table thead th, .master-table tbody td { padding-left: 9px; padding-right: 9px; }
+.master-table .row-meta-inline { display: none; }
+
+@media (max-width: 760px) {
+  .master-table { min-width: 0; width: 100%; }
+  .master-table th:nth-child(1), .master-table td:nth-child(1),
+  .master-table th:nth-child(3), .master-table td:nth-child(3),
+  .master-table th:nth-child(4), .master-table td:nth-child(4),
+  .master-table th:nth-child(6), .master-table td:nth-child(6),
+  .master-table th:nth-child(7), .master-table td:nth-child(7),
+  .master-table th:nth-child(9), .master-table td:nth-child(9) { display: none; }
+  .master-table th, .master-table td { padding-left: 8px; padding-right: 8px; }
+  .master-table { table-layout: fixed; }
+  .master-table th:nth-child(2) { width: 53%; }
+  .master-table th:nth-child(5) { width: 25%; }
+  .master-table th:nth-child(8) { width: 22%; }
+  .master-table .row-meta-inline {
+    display: block;
+    margin-top: 3px;
+    font-size: 8.5px;
+    line-height: 1.35;
+    color: var(--muted);
+  }
+}
+
+
+.th-short { display: none; }
+@media (max-width: 760px) {
+  .master-table .th-long { display: none; }
+  .master-table .th-short { display: inline; }
+}
+

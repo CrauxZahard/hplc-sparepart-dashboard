@@ -175,7 +175,7 @@
     var body = slice.length ? slice.map(function (r) {
       return '<tr class="clickable" tabindex="0" data-action="open-part" data-id="' + esc(r.part.id) + '">' +
         '<td class="mono">' + esc(r.part.id) + "</td>" +
-        "<td>" + H.partCell(r.part) + "</td>" +
+        "<td>" + H.partCell(r.part) + '<span class="row-meta-inline">' + esc(r.category.shortName) + " &middot; " + esc(r.part.equipment) + " &middot; " + esc(r.part.location) + "</span></td>" +
         "<td>" + H.categoryChip(r.category) + "</td>" +
         '<td><div class="cell-equipment">' + esc(r.part.equipment) + "<small>" + esc(r.part.location) + "</small></div></td>" +
         "<td>" + H.stockCell(r.part, r.stock) + "</td>" +
@@ -187,15 +187,15 @@
           '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '" title="Receive stock">' + icon("in") + '</button>' +
         '</div></td>' +
       "</tr>";
-    }).join("") : '<tr><td colspan="9">' + H.emptyBlock("No spareparts match these filters", "Try a different search or reset the category and status filters.", "search") + "</td></tr>";
+    }).join("") : '<tr><td colspan="9">' + H.emptyBlock("No spareparts match these filters", "Try a different search, or reset the category, status, equipment and cabinet filters.", "search") + "</td></tr>";
 
-    return '<div class="table-scroll"><table class="data-table" style="min-width:980px">' +
+    return '<div class="table-scroll"><table class="data-table master-table">' +
       "<thead><tr>" +
         '<th class="sortable" data-action="sort-master" data-sort="id">Item ID' + H.sortIcon("master", "id") + "</th>" +
         '<th class="sortable" data-action="sort-master" data-sort="name">Sparepart' + H.sortIcon("master", "name") + "</th>" +
         '<th class="sortable" data-action="sort-master" data-sort="category">Category' + H.sortIcon("master", "category") + "</th>" +
         "<th>Equipment / location</th>" +
-        '<th class="sortable" data-action="sort-master" data-sort="stock">Current stock' + H.sortIcon("master", "stock") + "</th>" +
+        '<th class="sortable" data-action="sort-master" data-sort="stock"><span class="th-long">Current stock</span><span class="th-short">Stock</span>' + H.sortIcon("master", "stock") + "</th>" +
         '<th class="num">Min / max</th>' +
         '<th class="sortable num" data-action="sort-master" data-sort="price">Unit price' + H.sortIcon("master", "price") + "</th>" +
         "<th>Status</th><th></th>" +
@@ -212,6 +212,38 @@
       return '<option value="' + c.id + '"' + (s.category === c.id ? " selected" : "") + ">" + esc(c.shortName) + "</option>";
     }).join("");
     var total = App.filtering.masterRows().length;
+
+    var scope = db.spareparts.filter(function (p) { return s.category === "all" || p.categoryId === s.category; });
+    function seg(attr, value, label, active, count) {
+      return '<button type="button" class="' + (active ? "active" : "") + '" data-action="' + attr +
+        '" data-value="' + esc(value) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        esc(label) + '<span class="count">' + count + "</span></button>";
+    }
+    var groups = [
+      ["all", "All"], ["pump", "Pump"], ["autosampler", "Autosampler"],
+      ["detector", "Detector"], ["other", "Other"]
+    ];
+    // Each chip row counts within the other row's current selection, so the
+    // numbers answer "how many pumps are in cabinet B?" directly.
+    var eqBase = scope.filter(function (p) { return s.location === "all" || H.cabinetOf(p) === s.location; });
+    var locBase = scope.filter(function (p) { return s.equipment === "all" || H.equipmentGroup(p) === s.equipment; });
+
+    var equipmentChips = groups.map(function (g) {
+      var count = g[0] === "all" ? eqBase.length : eqBase.filter(function (p) { return H.equipmentGroup(p) === g[0]; }).length;
+      return seg("master-equipment", g[0], g[1], s.equipment === g[0], count);
+    }).join("");
+
+    var cabinets = [];
+    db.spareparts.forEach(function (p) {
+      var c = H.cabinetOf(p);
+      if (c && cabinets.indexOf(c) < 0) cabinets.push(c);
+    });
+    cabinets.sort();
+    var locationChips = seg("master-cabinet", "all", "All", s.location === "all", locBase.length) +
+      cabinets.map(function (c) {
+        var count = locBase.filter(function (p) { return H.cabinetOf(p) === c; }).length;
+        return seg("master-cabinet", c, c.replace(/^Cabinet\s+/, ""), s.location === c, count);
+      }).join("");
 
     return H.pageHead({
       title: "Sparepart master",
@@ -233,8 +265,12 @@
           '<option value="low"' + (s.status === "low" ? " selected" : "") + ">Low stock</option>" +
           '<option value="out"' + (s.status === "out" ? " selected" : "") + ">Out of stock</option>" +
         "</select>" +
-        '<div class="toolbar-end"><span class="pill info"><i></i>' + total + " item" + (total === 1 ? "" : "s") + "</span>" +
+        '<div class="toolbar-end"><span class="pill info" id="masterCount"><i></i>' + total + " item" + (total === 1 ? "" : "s") + "</span>" +
         '<button class="btn btn-ghost btn-sm" type="button" data-action="reset-master">' + icon("refresh") + "Reset</button></div>" +
+      "</div>" +
+      '<div class="filter-bar">' +
+        '<div class="filter-group"><span class="filter-label">Equipment</span><div class="segmented" role="group" aria-label="Filter by equipment">' + equipmentChips + "</div></div>" +
+        '<div class="filter-group"><span class="filter-label">Cabinet</span><div class="segmented" role="group" aria-label="Filter by cabinet">' + locationChips + "</div></div>" +
       "</div>" +
       '<div id="masterTable">' + masterTableHTML() + "</div>" +
     "</div>" +

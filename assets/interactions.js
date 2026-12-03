@@ -600,6 +600,20 @@
     state().master.q = "";
     state().master.category = "all";
     state().master.status = "all";
+    state().master.equipment = "all";
+    state().master.location = "all";
+    state().master.page = 1;
+    App.render();
+  };
+
+  App.handlers["master-equipment"] = function (el) {
+    state().master.equipment = el.getAttribute("data-value") || "all";
+    state().master.page = 1;
+    App.render();
+  };
+
+  App.handlers["master-cabinet"] = function (el) {
+    state().master.location = el.getAttribute("data-value") || "all";
     state().master.page = 1;
     App.render();
   };
@@ -879,7 +893,17 @@
     }
   };
 
-  var debouncedMaster = P.debounce(function () { refreshPartial("masterTable", "masterTable"); }, 220);
+  function updateMasterCount() {
+    var el = document.getElementById("masterCount");
+    if (!el) return;
+    var n = App.filtering.masterRows().length;
+    el.innerHTML = "<i></i>" + n + " item" + (n === 1 ? "" : "s");
+  }
+
+  var debouncedMaster = P.debounce(function () {
+    refreshPartial("masterTable", "masterTable");
+    updateMasterCount();
+  }, 220);
   var debouncedHistory = P.debounce(function () { refreshPartial("historyTable", "historyTable"); }, 220);
   var debouncedInventory = P.debounce(function () { refreshPartial("inventoryTable", "inventoryTable"); }, 220);
   var debouncedReport = P.debounce(function () { renderReportPreview(); }, 260);
@@ -921,7 +945,7 @@
     if (t.matches("[data-master-filter]")) {
       state().master[t.getAttribute("data-master-filter")] = t.value;
       state().master.page = 1;
-      refreshPartial("masterTable", "masterTable");
+      App.render();
       return;
     }
     if (t.matches("[data-inventory-filter]")) {
