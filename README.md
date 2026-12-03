@@ -6,11 +6,33 @@ A professional, **fully self-contained** laboratory inventory system for Shimadz
 
 ```bash
 cd hplc-sparepart-dashboard
-python -m http.server 8000        # or: npx serve .   /   php -S localhost:8000
+node serve.js 8000                 # recommended: keep-alive, no-store HTML
 # open http://127.0.0.1:8000/
 ```
 
+`node serve.js` is a dependency-free static server tuned for being proxied by a
+tunnel (Tailscale, ngrok, Cloudflare): HTTP/1.1 keep-alive, a large listen
+backlog, `no-store` on HTML and `no-cache` on assets, so a cached page can never
+pair with a missing script. Any other static server works too:
+
+```bash
+python -m http.server 8000        # or: npx serve .   /   php -S localhost:8000
+```
+
 No install, no API keys. Open `index.html` directly if your browser permits local storage.
+
+### If the page ever shows the loading skeleton indefinitely
+
+The skeleton is a **placeholder that JavaScript replaces on boot**. If a script
+fails to download (flaky tunnel, proxy `502`, offline moment), the app now:
+
+1. retries the page **once automatically** after ~4 s, and
+2. if it still fails, replaces the skeleton with an explicit error card naming
+   the file that did not load, plus a **Reload dashboard** button.
+
+It never leaves an endless shimmer. If you see the error card, reload; if it
+persists, check that the file server is still running and that the tunnel is
+healthy (`tailscale serve status`, `tailscale funnel status`).
 
 ## Scope & instruments
 

@@ -125,14 +125,80 @@
   <div class="palette-root" id="paletteRoot" aria-hidden="true"></div>
   <div class="chart-tooltip" id="chartTooltip" role="tooltip"></div>
 
-  <script src="assets/data.js"></script>
-  <script src="assets/core.js"></script>
-  <script src="assets/charts.js"></script>
-  <script src="assets/exports.js"></script>
-  <script src="assets/app.js"></script>
-  <script src="assets/views.js"></script>
-  <script src="assets/views2.js"></script>
-  <script src="assets/reports.js"></script>
-  <script src="assets/interactions.js"></script>
+  <script src="assets/data.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/core.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/charts.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/exports.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/app.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/views.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/views2.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/reports.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/interactions.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+
+  <script>
+    /* Boot watchdog: the skeleton must never shimmer forever.
+       If a script fails to download (flaky network, proxy 502, etc.) retry once
+       automatically, then show a real error with a reload button. */
+    (function () {
+      var RETRY_KEY = "hplc-boot-retried";
+
+      function failedNames() {
+        return (window.__hplcFailedScripts || []).map(function (src) {
+          return String(src).split("/").pop().split("?")[0];
+        });
+      }
+
+      function isBooted() {
+        var view = document.getElementById("view");
+        return !!(window.HPLCApp && view && !view.querySelector(".skel-page-head"));
+      }
+
+      function showBootError() {
+        var view = document.getElementById("view");
+        if (!view || isBooted()) return;
+        var failed = failedNames().map(function (n) {
+          return "<code>" + n.replace(/[<>&"]/g, "") + "</code>";
+        });
+        view.innerHTML =
+          '<div class="boot-error" role="alert">' +
+            '<span class="boot-error-mark" aria-hidden="true">' +
+              '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></svg>' +
+            "</span>" +
+            "<h1>This page could not finish loading</h1>" +
+            "<p>Some application files did not download. That is usually a temporary network or proxy problem, and reloading normally fixes it.</p>" +
+            (failed.length ? '<p class="boot-error-files">Did not load: ' + failed.join(", ") + "</p>" : "") +
+            '<div class="boot-error-actions">' +
+              '<button type="button" class="btn btn-primary" id="bootRetry">Reload dashboard</button>' +
+              '<a class="btn btn-secondary" href="index.html">Start over</a>' +
+            "</div>" +
+          "</div>";
+        var retry = document.getElementById("bootRetry");
+        if (retry) {
+          retry.addEventListener("click", function () {
+            try { sessionStorage.removeItem(RETRY_KEY); } catch (err) { /* ignore */ }
+            location.reload();
+          });
+        }
+      }
+
+      function check() {
+        if (isBooted()) {
+          try { sessionStorage.removeItem(RETRY_KEY); } catch (err) { /* ignore */ }
+          return;
+        }
+        var alreadyRetried = null;
+        try { alreadyRetried = sessionStorage.getItem(RETRY_KEY); } catch (err) { alreadyRetried = "1"; }
+        if (!alreadyRetried) {
+          try { sessionStorage.setItem(RETRY_KEY, "1"); } catch (err) { /* ignore */ }
+          location.reload();
+          return;
+        }
+        showBootError();
+      }
+
+      setTimeout(check, 4000);
+      setTimeout(function () { if (!isBooted()) showBootError(); }, 12000);
+    })();
+  </script>
 </body>
 </html>
