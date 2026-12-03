@@ -309,15 +309,14 @@
     var equipmentSelect = form.querySelector("[data-stock-equipment]");
     if (equipmentSelect) {
       var currentEq = equipmentSelect.value;
-      equipmentSelect.innerHTML = App.partials.optionsForEquipment(categoryId, currentEq);
+      var eqList = db().equipment.filter(function (e) { return e.categoryId === categoryId; });
+      var keepEq = eqList.some(function (e) { return e.id === currentEq; });
+      equipmentSelect.innerHTML = App.partials.optionsForEquipment(categoryId, keepEq ? currentEq : "");
       var eqId = equipmentSelect.value;
       var eq = P.equipmentOf(db(), eqId);
       var location = form.querySelector("#soLocation");
       if (location) location.value = eq ? eq.location : "";
     }
-
-    var supplierSelect = form.querySelector("#siSupplier");
-    if (supplierSelect && part.supplierId) supplierSelect.value = part.supplierId;
 
     var qtyInput = form.querySelector("[data-stock-qty]");
     var qty = Math.max(1, Math.floor(Number(qtyInput ? qtyInput.value : 1) || 1));
@@ -339,7 +338,6 @@
     });
     var dateInput = form.querySelector("[name=date]");
     var qtyInput = form.querySelector("[name=qty]");
-    var supplierInput = form.querySelector("[name=supplierId]");
     var receivedInput = form.querySelector("[name=receivedBy]");
     var partInput = form.querySelector("[name=partId]");
     if (!data.date) return fail(dateInput, "Enter the date the stock was received.");
@@ -347,18 +345,15 @@
     if (!data.partId) return fail(partInput, "Select a sparepart.");
     if (!data.qty || Number(data.qty) < 1 || Math.floor(Number(data.qty)) !== Number(data.qty)) return fail(qtyInput, "Quantity must be a whole number of at least 1.");
     if (Number(data.qty) > 9999) return fail(qtyInput, "Quantity looks unrealistic. Enter 9999 or less.");
-    if (!data.supplierId) return fail(supplierInput, "Select a supplier.");
-    if (!String(data.receivedBy || "").trim()) return fail(receivedInput, "Enter who received the stock.");
+    if (!String(data.receivedBy || "").trim()) return fail(receivedInput, "Select who received the stock.");
 
     try {
+      var part = P.partOf(db(), data.partId);
       var txn = P.recordTransaction(db(), {
         type: "IN",
         date: data.date,
         partId: data.partId,
         qty: Number(data.qty),
-        supplierId: data.supplierId,
-        poNumber: String(data.poNumber || "").trim(),
-        invoiceNumber: String(data.invoiceNumber || "").trim(),
         receivedBy: String(data.receivedBy || "").trim(),
         remarks: String(data.remarks || "").trim(),
         userId: App.currentUser().id,
@@ -388,8 +383,10 @@
     var stock = part ? (P.stockMap(db())[part.id] || 0) : 0;
     if (!data.date) return fail(dateInput, "Enter the usage date.");
     if (data.date > P.todayISO()) return fail(dateInput, "The usage date cannot be in the future.");
-    if (!data.equipmentId) return fail(equipmentInput, "Select the equipment unit.");
     if (!data.partId) return fail(partInput, "Select a sparepart.");
+    if (!data.equipmentId) return fail(equipmentInput, "Select the HPLC unit.");
+    var eq = P.equipmentOf(db(), data.equipmentId);
+    if (!eq || (part && eq.categoryId !== part.categoryId)) return fail(equipmentInput, "Selected HPLC unit must match the sparepart category.");
     if (!data.qty || Number(data.qty) < 1 || Math.floor(Number(data.qty)) !== Number(data.qty)) return fail(qtyInput, "Quantity must be a whole number of at least 1.");
     if (Number(data.qty) > stock) return fail(qtyInput, "Insufficient stock. Only " + stock + " " + (part ? part.unit : "units") + " available.");
     // Problem description is important for audit but shouldn't block urgent logging.
@@ -623,6 +620,7 @@
     s.q = "";
     s.type = "all";
     s.category = "all";
+    s.part = "";
     s.from = "";
     s.to = "";
     s.page = 1;

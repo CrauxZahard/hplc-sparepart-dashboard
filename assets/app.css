@@ -4404,17 +4404,15 @@ body.simple-mode .content { max-width: 960px; padding: 26px 18px 72px; }
 
 @media (max-width: 760px) {
   .master-table { min-width: 0; width: 100%; }
-  .master-table th:nth-child(1), .master-table td:nth-child(1),
   .master-table th:nth-child(3), .master-table td:nth-child(3),
   .master-table th:nth-child(4), .master-table td:nth-child(4),
   .master-table th:nth-child(6), .master-table td:nth-child(6),
-  .master-table th:nth-child(7), .master-table td:nth-child(7),
-  .master-table th:nth-child(9), .master-table td:nth-child(9) { display: none; }
+  .master-table th:nth-child(8), .master-table td:nth-child(8) { display: none; }
   .master-table th, .master-table td { padding-left: 8px; padding-right: 8px; }
   .master-table { table-layout: fixed; }
-  .master-table th:nth-child(2) { width: 53%; }
-  .master-table th:nth-child(5) { width: 25%; }
-  .master-table th:nth-child(8) { width: 22%; }
+  .master-table th:nth-child(1) { width: 52%; }
+  .master-table th:nth-child(5) { width: 26%; }
+  .master-table th:nth-child(7) { width: 22%; }
   .master-table .row-meta-inline {
     display: block;
     margin-top: 3px;
@@ -4431,3 +4429,21 @@ body.simple-mode .content { max-width: 960px; padding: 26px 18px 72px; }
   .master-table .th-short { display: inline; }
 }
 
+
+/* Master history column */
+.hplc-units { font-size: 10.5px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.cell-history .history-link { color: var(--ink-2); text-decoration: none; font-size: 10.5px; font-weight: 600; white-space: nowrap; }
+.cell-history .history-link small { display: block; margin-top: 1px; font-size: 9px; color: var(--muted); font-weight: 550; }
+.cell-history .history-link:hover { color: var(--accent); }
+.history-none { font-size: 10px; color: var(--muted-2); }
+.history-focus {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 9px 14px; margin: 0 16px 12px; border: 1px solid var(--line);
+  border-radius: 10px; background: var(--surface-2); font-size: 11px; color: var(--ink-2);
+}
+.history-focus > span { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
+.history-focus .icon { width: 14px; height: 14px; color: var(--accent); flex: none; }
+
+@media (max-width: 760px) {
+  .history-focus { margin: 0 12px 10px; padding: 8px 11px; font-size: 10.5px; }
+}

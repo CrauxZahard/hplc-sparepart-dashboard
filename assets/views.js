@@ -172,32 +172,44 @@
     App.state.master.page = page;
     var slice = rows.slice((page - 1) * size, page * size);
 
+    var unitsByCat = {};
+    db.equipment.forEach(function (e) {
+      (unitsByCat[e.categoryId] = unitsByCat[e.categoryId] || []).push(e.code);
+    });
+    var lastByPart = {};
+    db.transactions.forEach(function (t) {
+      var prev = lastByPart[t.partId];
+      if (!prev || t.date > prev.date || (t.date === prev.date && String(t.id) > String(prev.id))) lastByPart[t.partId] = t;
+    });
+
     var body = slice.length ? slice.map(function (r) {
+      var units = unitsByCat[r.part.categoryId] || [];
+      var last = lastByPart[r.part.id];
       return '<tr class="clickable" tabindex="0" data-action="open-part" data-id="' + esc(r.part.id) + '">' +
-        '<td class="mono">' + esc(r.part.id) + "</td>" +
-        "<td>" + H.partCell(r.part) + '<span class="row-meta-inline">' + esc(r.category.shortName) + " &middot; " + esc(r.part.equipment) + " &middot; " + esc(r.part.location) + "</span></td>" +
+        "<td>" + H.partCell(r.part) + '<span class="row-meta-inline">' + esc(units.join(", ")) + " &middot; " + esc(r.part.equipment) + " &middot; " + esc(r.part.location) + "</span></td>" +
         "<td>" + H.categoryChip(r.category) + "</td>" +
+        '<td><span class="hplc-units">' + esc(units.join(", ")) + "</span></td>" +
         '<td><div class="cell-equipment">' + esc(r.part.equipment) + "<small>" + esc(r.part.location) + "</small></div></td>" +
         "<td>" + H.stockCell(r.part, r.stock) + "</td>" +
-        '<td class="num">' + P.fmtNumber(r.part.minStock) + " / " + P.fmtNumber(r.part.maxStock) + "</td>" +
-        '<td class="num">' + esc(P.fmtCurrency(r.part.unitPrice)) + "</td>" +
+        '<td class="cell-history">' + (last
+          ? '<a class="history-link" href="#/history?part=' + esc(r.part.id) + '">' + esc(P.fmtDate(last.date)) + "<small>" + (last.type === "IN" ? "+" : "\u2212") + P.fmtNumber(last.qty) + "</small></a>"
+          : '<span class="history-none">No movement</span>') + "</td>" +
         "<td>" + H.statusPill(r.status) + "</td>" +
         '<td><div style="display:flex;gap:4px;justify-content:flex-end">' +
           '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-out?part=' + esc(r.part.id) + '" title="Record usage">' + icon("out") + '</button>' +
           '<button class="btn btn-ghost btn-sm" type="button" data-action="go" data-href="#/stock-in?part=' + esc(r.part.id) + '" title="Receive stock">' + icon("in") + '</button>' +
         '</div></td>' +
       "</tr>";
-    }).join("") : '<tr><td colspan="9">' + H.emptyBlock("No spareparts match these filters", "Try a different search, or reset the category, status, equipment and cabinet filters.", "search") + "</td></tr>";
+    }).join("") : '<tr><td colspan="8">' + H.emptyBlock("No spareparts match these filters", "Try a different search, or reset the category, status, equipment and cabinet filters.", "search") + "</td></tr>";
 
     return '<div class="table-scroll"><table class="data-table master-table">' +
       "<thead><tr>" +
-        '<th class="sortable" data-action="sort-master" data-sort="id">Item ID' + H.sortIcon("master", "id") + "</th>" +
         '<th class="sortable" data-action="sort-master" data-sort="name">Sparepart' + H.sortIcon("master", "name") + "</th>" +
         '<th class="sortable" data-action="sort-master" data-sort="category">Category' + H.sortIcon("master", "category") + "</th>" +
+        "<th>HPLC unit</th>" +
         "<th>Equipment / location</th>" +
         '<th class="sortable" data-action="sort-master" data-sort="stock"><span class="th-long">Current stock</span><span class="th-short">Stock</span>' + H.sortIcon("master", "stock") + "</th>" +
-        '<th class="num">Min / max</th>' +
-        '<th class="sortable num" data-action="sort-master" data-sort="price">Unit price' + H.sortIcon("master", "price") + "</th>" +
+        "<th>History</th>" +
         "<th>Status</th><th></th>" +
       "</tr></thead><tbody>" + body + "</tbody></table></div>" +
       H.pagination(rows.length, page, size, "master");
@@ -327,8 +339,10 @@
 
   function optionsForEquipment(categoryId, selectedId) {
     var db = App.getDB();
-    return db.equipment.filter(function (e) { return e.categoryId === categoryId; }).map(function (e) {
-      return '<option value="' + esc(e.id) + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(e.code) + " - " + esc(e.name) + "</option>";
+    var list = db.equipment.filter(function (e) { return e.categoryId === categoryId; });
+    return '<option value="">Select HPLC unit...</option>' + list.map(function (e) {
+      var label = e.code;
+      return '<option value="' + esc(e.id) + '"' + (e.id === selectedId ? " selected" : "") + ">" + esc(label) + "</option>";
     }).join("");
   }
 
@@ -346,9 +360,7 @@
     var selected = (route.query.part && P.partOf(db, route.query.part)) || partList[0];
     if (selected && selected.categoryId !== categoryId) selected = partList[0];
     var qty = 1;
-    var supplierOptions = db.suppliers.map(function (s) {
-      return '<option value="' + esc(s.id) + '"' + (selected && s.id === selected.supplierId ? " selected" : "") + ">" + esc(s.name) + "</option>";
-    }).join("");
+    // supplier capture removed from receive flow (received by + remarks kept)
     var catOptions = cats.map(function (c) {
       return '<option value="' + c.id + '"' + (c.id === cat.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
     }).join("");
@@ -371,13 +383,10 @@
             '<div class="field"><label for="siQty">Quantity received <span class="req">*</span></label><input class="input" id="siQty" name="qty" type="number" min="1" step="1" value="' + qty + '" inputmode="numeric" data-stock-qty required><span class="field-hint">Unit: <span data-stock-unit>' + esc(selected ? selected.unit : "pc") + '</span>. Change quantity if you received more than 1.</span><span class="field-error">' + icon("alert") + '<span></span></span></div>' +
           "</div>" +
         "</div>" +
-        '<div class="form-section"><div class="form-section-head"><span class="form-step">02</span><div><h3>Supplier &amp; documents</h3><p>Procurement reference for traceability.</p></div></div>' +
+        '<div class="form-section"><div class="form-section-head"><span class="form-step">02</span><div><h3>Receipt details</h3><p>Who received the stock and any notes.</p></div></div>' +
           '<div class="form-grid">' +
-            '<div class="field"><label for="siSupplier">Supplier <span class="req">*</span></label><select class="select" id="siSupplier" name="supplierId">' + supplierOptions + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field"><label for="siPO">Purchase order number</label><input class="input" id="siPO" name="poNumber" placeholder="PO/2026/12/001" autocomplete="off"><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field"><label for="siInvoice">Invoice number</label><input class="input" id="siInvoice" name="invoiceNumber" placeholder="INV-SMD-00000" autocomplete="off"></div>' +
-            '<div class="field"><label for="siReceived">Received by <span class="req">*</span></label><input class="input" id="siReceived" name="receivedBy" value="' + esc(App.currentUser().name) + '"><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field span-2"><label for="siRemarks">Remarks <span class="optional">optional</span></label><textarea class="textarea" id="siRemarks" name="remarks" placeholder="Condition on receipt, packaging notes, partial delivery..."></textarea></div>' +
+            '<div class="field"><label for="siReceived">Received by <span class="req">*</span></label><select class="select" id="siReceived" name="receivedBy" required>' + db.users.map(function (u) { return '<option value="' + esc(u.name) + '"' + (u.name === App.currentUser().name ? " selected" : "") + ">" + esc(u.name) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
+            '<div class="field span-2"><label for="siRemarks">Remarks <span class="optional">optional</span></label><textarea class="textarea" id="siRemarks" name="remarks" placeholder="Condition on receipt, partial delivery, notes..."></textarea></div>' +
           "</div>" +
         "</div>" +
         '<div class="form-foot"><span class="form-foot-note">' + icon("shield") + "Saving creates a unique transaction ID and cannot reduce stock below zero.</span>" +
@@ -388,7 +397,7 @@
         '<div class="aside-card"><h4>' + icon("info") + "Receiving checklist</h4><div class=\"aside-list\">" +
           "<div><span>Verify part number</span><strong>Against the packing list</strong></div>" +
           "<div><span>Check condition</span><strong>Seal &amp; packaging intact</strong></div>" +
-          "<div><span>Attach documents</span><strong>PO / invoice / DO</strong></div>" +
+          "<div><span>Record quantity</span><strong>Count before storing</strong></div>" +
         "</div></div>" +
       "</aside>" +
     "</div>";
@@ -407,8 +416,9 @@
     var eqList = db.equipment.filter(function (e) { return e.categoryId === categoryId; });
     var selectedEq = (route.query.equipment && P.equipmentOf(db, route.query.equipment)) || eqList[0];
     if (selectedEq && selectedEq.categoryId !== categoryId) selectedEq = eqList[0];
-    var techs = db.users.filter(function (u) { return u.role === "technician"; });
-    var admins = db.users.filter(function (u) { return u.role === "admin"; });
+    var userOptions = db.users.map(function (u) {
+      return '<option value="' + esc(u.name) + '"' + (u.name === App.currentUser().name ? " selected" : "") + ">" + esc(u.name) + "</option>";
+    }).join("");
     var catOptions = cats.map(function (c) {
       return '<option value="' + c.id + '"' + (c.id === cat.id ? " selected" : "") + ">" + esc(c.name) + "</option>";
     }).join("");
@@ -432,8 +442,8 @@
           '<div class="form-grid">' +
             '<div class="field"><label for="soDate">Usage date <span class="req">*</span></label><input class="input" id="soDate" name="date" type="date" value="' + P.todayISO() + '" max="' + P.todayISO() + '" required><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soCategory">HPLC category <span class="req">*</span></label><select class="select" id="soCategory" name="categoryId" data-stock-category>' + catOptions + "</select></div>" +
-            '<div class="field"><label for="soEquipment">Equipment ID <span class="req">*</span></label><select class="select" id="soEquipment" name="equipmentId" data-stock-equipment>' + optionsForEquipment(cat.id, selectedEq ? selectedEq.id : "") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field"><label for="soLocation">Equipment location</label><input class="input readonly-field" id="soLocation" name="equipmentLocation" value="' + esc(selectedEq ? selectedEq.location : "") + '" readonly tabindex="-1"></div>' +
+            '<div class="field"><label for="soEquipment">HPLC unit <span class="req">*</span></label><select class="select" id="soEquipment" name="equipmentId" data-stock-equipment>' + optionsForEquipment(cat.id, selectedEq ? selectedEq.id : "") + '</select><span class="field-hint">Only units for the selected HPLC category are shown.</span><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
+            '<div class="field"><label for="soLocation">Unit location</label><input class="input readonly-field" id="soLocation" name="equipmentLocation" value="' + esc(selectedEq ? selectedEq.location : "") + '" readonly tabindex="-1"></div>' +
             '<div class="field span-2"><label for="soPart">Sparepart <span class="req">*</span></label><select class="select" id="soPart" name="partId" data-stock-part>' + optionsForParts(cat.id, selected ? selected.id : "") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soPartNumber">Part number</label><input class="input readonly-field" id="soPartNumber" value="' + esc(selected ? selected.partNumber : "") + '" readonly tabindex="-1"></div>' +
             '<div class="field"><label for="soQty">Quantity used <span class="req">*</span></label><input class="input" id="soQty" name="qty" type="number" min="1" step="1" value="1" inputmode="numeric" data-stock-qty required><span class="field-hint">Available: <strong data-stock-available>' + (stock[selected.id] || 0) + '</strong> ' + esc(selected.unit) + '. Change quantity if you used more than 1.</span><span class="field-error">' + icon("alert") + '<span></span></span></div>' +
@@ -442,9 +452,9 @@
         '<div class="form-section"><div class="form-section-head"><span class="form-step">02</span><div><h3>Replacement reason</h3><p>Technical justification and failure description.</p></div></div>' +
           '<div class="form-grid">' +
             '<div class="field"><label for="soReason">Reason for replacement <span class="req">*</span></label><select class="select" id="soReason" name="reason">' + reasonOptions + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field"><label for="soTechnician">Technician <span class="req">*</span></label><select class="select" id="soTechnician" name="technician">' + techs.map(function (t) { return '<option value="' + esc(t.name) + '"' + (t.id === App.currentUser().id ? " selected" : "") + ">" + esc(t.name) + " - " + esc(t.title) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
+            '<div class="field"><label for="soTechnician">Technician / user <span class="req">*</span></label><select class="select" id="soTechnician" name="technician">' + userOptions + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field span-2"><label for="soProblem">Equipment problem / failure description <span class="optional">optional, recommended</span></label><textarea class="textarea" id="soProblem" name="problem" placeholder="e.g. Pressure fluctuation at 180 bar, leak observed at pump head; replaced after confirming with test injection."></textarea><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
-            '<div class="field"><label for="soApproved">Approved by <span class="req">*</span></label><select class="select" id="soApproved" name="approvedBy">' + admins.map(function (a) { return '<option value="' + esc(a.name) + '">' + esc(a.name) + " - " + esc(a.title) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
+            '<div class="field"><label for="soApproved">Approved by <span class="req">*</span></label><select class="select" id="soApproved" name="approvedBy">' + db.users.map(function (u) { return '<option value="' + esc(u.name) + '">' + esc(u.name) + "</option>"; }).join("") + '</select><span class="field-error">' + icon("alert") + "<span></span></span></div>" +
             '<div class="field"><label for="soRemarks">Remarks <span class="optional">optional</span></label><input class="input" id="soRemarks" name="remarks" placeholder="Post-replacement verification, test injection result..."></div>' +
           "</div>" +
         "</div>" +

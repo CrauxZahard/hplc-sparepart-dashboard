@@ -15,7 +15,7 @@
     route: { page: "dashboard", param: "", query: {} },
     dashboardMonths: 6,
     master: { q: "", category: "all", status: "all", equipment: "all", location: "all", sort: "name", dir: "asc", page: 1 },
-    history: { q: "", type: "all", category: "all", from: "", to: "", sort: "date", dir: "desc", page: 1 },
+    history: { q: "", type: "all", category: "all", part: "", from: "", to: "", sort: "date", dir: "desc", page: 1 },
     inventory: { q: "", status: "all", category: "all" },
     reports: { selected: "monthly-usage", from: "", to: "", category: "all", q: "" },
     paletteIndex: 0
@@ -223,6 +223,7 @@
     var rows = db.transactions.filter(function (t) {
       if (s.type !== "all" && t.type !== s.type) return false;
       if (s.category !== "all" && t.categoryId !== s.category) return false;
+      if (s.part && t.partId !== s.part) return false;
       if (s.from && t.date < s.from) return false;
       if (s.to && t.date > s.to) return false;
       if (!q) return true;
@@ -496,8 +497,11 @@
     });
 
     document.addEventListener("click", function (e) {
+      var interactive = e.target.closest("a[href], button, input, select, textarea, label");
       var el = e.target.closest("[data-action]");
       if (!el) return;
+      // Let native interactive controls inside a row-level action handle themselves.
+      if (interactive && interactive !== el && !interactive.hasAttribute("data-action")) return;
       var action = el.getAttribute("data-action");
       if (action === "toggle-sidebar") {
         document.body.classList.toggle("sidebar-open");

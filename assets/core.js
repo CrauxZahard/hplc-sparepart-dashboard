@@ -5,8 +5,34 @@
   "use strict";
 
   var STORAGE_KEY = "hplc-sparepart-dashboard-v1";
+  var SCHEMA_VERSION = 2;
   var memoryDB = null;
   var saveHandler = null;
+
+  var LEGACY_USERS = {
+    "Dr. Hendra Gunawan": "IMB",
+    "Sari Wijaya": "DCD",
+    "Rina Puspita": "SSC",
+    "Dimas Prakoso": "MFM",
+    "Ayu Lestari": "ERT"
+  };
+
+  function migrate(db) {
+    if ((db.meta && db.meta.schemaVersion) >= SCHEMA_VERSION) return db;
+    var seed = global.HPLCSeed;
+    if (seed && seed.users) db.users = clone(seed.users);
+    if (seed && seed.equipment) db.equipment = clone(seed.equipment);
+    db.transactions.forEach(function (t) {
+      ["user", "technician", "receivedBy", "approvedBy"].forEach(function (key) {
+        if (LEGACY_USERS[t[key]]) t[key] = LEGACY_USERS[t[key]];
+      });
+    });
+    if (!db.meta) db.meta = {};
+    db.meta.schemaVersion = SCHEMA_VERSION;
+    db.meta.version = SCHEMA_VERSION;
+    persist(db);
+    return db;
+  }
 
   function clone(value) {
     return JSON.parse(JSON.stringify(value));
@@ -32,7 +58,7 @@
       var raw = global.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         var parsed = JSON.parse(raw);
-        if (parsed && parsed.spareparts && parsed.transactions) return parsed;
+        if (parsed && parsed.spareparts && parsed.transactions) return migrate(parsed);
       }
     } catch (err) {
       /* localStorage may be unavailable (e.g. sandboxed file://). */
@@ -72,6 +98,7 @@
     }
     if (!parsed.meta) parsed.meta = {};
     parsed.meta.updatedAt = nowISO();
+    parsed = migrate(parsed);
     persist(parsed);
     return parsed;
   }

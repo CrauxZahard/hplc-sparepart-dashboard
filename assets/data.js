@@ -41,13 +41,13 @@
   ];
 
   var EQUIPMENT = [
-    { id: "EQ-01", categoryId: "lc20ad", code: "HPLC-01", name: "HPLC-01 · LC-20AD", location: "Lab HPLC · Bench 1", module: "Pump LC-20AD" },
-    { id: "EQ-02", categoryId: "lc20ad", code: "HPLC-02", name: "HPLC-02 · LC-20AT", location: "Lab HPLC · Bench 2", module: "Pump LC-20AT" },
-    { id: "EQ-03", categoryId: "lc20ad", code: "HPLC-03", name: "HPLC-03 · LC-20AD", location: "Lab HPLC · Bench 3", module: "Pump LC-20AD" },
-    { id: "EQ-04", categoryId: "lc2030", code: "HPLC-04", name: "HPLC-04 · LC-2030", location: "Lab HPLC · Bench 4", module: "Pump LC-2030" },
-    { id: "EQ-05", categoryId: "lc2030", code: "HPLC-05", name: "HPLC-05 · LC-2050", location: "Lab HPLC · Bench 5", module: "Pump LC-2050" },
-    { id: "EQ-06", categoryId: "lc2010", code: "HPLC-06", name: "HPLC-06 · LC-2010", location: "Lab HPLC · Bench 6", module: "Pump LC-2010" },
-    { id: "EQ-07", categoryId: "lc2010", code: "HPLC-07", name: "HPLC-07 · LC-2010", location: "Lab HPLC · Bench 7", module: "Pump LC-2010" }
+    { id: "EQ-01", categoryId: "lc20ad", code: "HPLC-2", name: "HPLC-2 – LC-20AD", location: "Lab HPLC – Bench 2", module: "Pump LC-20AD" },
+    { id: "EQ-02", categoryId: "lc20ad", code: "HPLC-3", name: "HPLC-3 – LC-20AT", location: "Lab HPLC – Bench 3", module: "Pump LC-20AT" },
+    { id: "EQ-03", categoryId: "lc20ad", code: "HPLC-4", name: "HPLC-4 – LC-20AD", location: "Lab HPLC – Bench 4", module: "Pump LC-20AD" },
+    { id: "EQ-04", categoryId: "lc2030", code: "HPLC-5", name: "HPLC-5 – LC-2030", location: "Lab HPLC – Bench 5", module: "Pump LC-2030" },
+    { id: "EQ-05", categoryId: "lc2030", code: "HPLC-12", name: "HPLC-12 – LC-2050", location: "Lab HPLC – Bench 12", module: "Pump LC-2050" },
+    { id: "EQ-06", categoryId: "lc2010", code: "HPLC-1", name: "HPLC-1 – LC-2010", location: "Lab HPLC – Bench 1", module: "Pump LC-2010" },
+    { id: "EQ-07", categoryId: "lc2010", code: "HPLC-6", name: "HPLC-6 – LC-2010", location: "Lab HPLC – Bench 6", module: "Pump LC-2010" }
   ];
 
   var SUPPLIERS = [
@@ -58,11 +58,19 @@
   ];
 
   var USERS = [
-    { id: "USR-01", name: "Dr. Hendra Gunawan", role: "admin", title: "Laboratory Manager", initials: "HG", email: "hendra.gunawan@lab.id" },
-    { id: "USR-02", name: "Rina Puspita", role: "technician", title: "Senior Analyst", initials: "RP", email: "rina.puspita@lab.id" },
-    { id: "USR-03", name: "Dimas Prakoso", role: "technician", title: "Analyst", initials: "DP", email: "dimas.prakoso@lab.id" },
-    { id: "USR-04", name: "Ayu Lestari", role: "technician", title: "Analyst", initials: "AL", email: "ayu.lestari@lab.id" },
-    { id: "USR-05", name: "Sari Wijaya", role: "admin", title: "Inventory Officer", initials: "SW", email: "sari.wijaya@lab.id" }
+    { id: "USR-01", name: "IMB", role: "admin", title: "Analyst", initials: "IMB", email: "imb@lab.id" },
+    { id: "USR-02", name: "DCD", role: "admin", title: "Analyst", initials: "DCD", email: "dcd@lab.id" },
+    { id: "USR-03", name: "SSC", role: "admin", title: "Analyst", initials: "SSC", email: "ssc@lab.id" },
+    { id: "USR-04", name: "MFM", role: "admin", title: "Analyst", initials: "MFM", email: "mfm@lab.id" },
+    { id: "USR-05", name: "ERT", role: "admin", title: "Analyst", initials: "ERT", email: "ert@lab.id" },
+    { id: "USR-06", name: "CHS", role: "admin", title: "Analyst", initials: "CHS", email: "chs@lab.id" },
+    { id: "USR-07", name: "WTU", role: "admin", title: "Analyst", initials: "WTU", email: "wtu@lab.id" },
+    { id: "USR-08", name: "CMI", role: "admin", title: "Analyst", initials: "CMI", email: "cmi@lab.id" },
+    { id: "USR-09", name: "DLS", role: "admin", title: "Analyst", initials: "DLS", email: "dls@lab.id" },
+    { id: "USR-10", name: "KRL", role: "admin", title: "Analyst", initials: "KRL", email: "krl@lab.id" },
+    { id: "USR-11", name: "ADT", role: "admin", title: "Analyst", initials: "ADT", email: "adt@lab.id" },
+    { id: "USR-12", name: "SFN", role: "admin", title: "Analyst", initials: "SFN", email: "sfn@lab.id" },
+    { id: "USR-13", name: "ELD", role: "admin", title: "Analyst", initials: "ELD", email: "eld@lab.id" }
   ];
 
   /* [equipment, name, part number, unit, unit price (IDR), min, max, opening, location, remarks] */
@@ -307,8 +315,8 @@
       equipmentByCat[eq.categoryId].push(eq);
     });
 
-    var technicians = USERS.filter(function (u) { return u.role === "technician"; });
-    var inventoryUsers = USERS.filter(function (u) { return u.role === "admin"; });
+    var technicians = USERS.slice();
+    var inventoryUsers = USERS.slice();
 
     var events = [];
     var stock = {};
@@ -395,7 +403,7 @@
             equipmentId: eq ? eq.id : "",
             equipmentLocation: eq ? eq.location : "",
             technician: tech.name,
-            approvedBy: "Dr. Hendra Gunawan",
+            approvedBy: inventoryUsers[(pIndex + monthIndex + 3) % inventoryUsers.length].name,
             reason: detail.reason,
             problem: detail.problem,
             remarks: rand() < 0.18 ? "Replacement verified with pressure / leak test." : ""
@@ -459,14 +467,14 @@
         userId: "USR-05",
         equipmentId: "",
         equipmentLocation: p.location,
-        technician: "Sari Wijaya",
-        approvedBy: "Dr. Hendra Gunawan",
+        technician: inventoryUsers[1].name,
+        approvedBy: inventoryUsers[0].name,
         reason: "Damaged / expired stock",
         problem: "Stock written off after physical condition check; not suitable for use.",
         remarks: "Audited stock write-off. Replacement requested.",
         previousStock: current,
         remainingStock: 0,
-        user: "Sari Wijaya",
+        user: inventoryUsers[1].name,
         createdAt: date + "T16:30:00"
       });
       running[id] = 0;
@@ -479,7 +487,8 @@
 
     var db = {
       meta: {
-        version: 1,
+        version: 2,
+        schemaVersion: 2,
         labName: "Analytical Laboratory · Jakarta",
         createdAt: now.toISOString(),
         updatedAt: now.toISOString(),

@@ -138,7 +138,14 @@
     var s = App.state.history;
     if (route.query.type) s.type = route.query.type;
     if (route.query.category) s.category = route.query.category;
+    if (route.query.part) {
+      s.part = route.query.part;
+      s.type = "all";
+      s.category = "all";
+    }
+    if (route.query.reset) s.part = "";
     var rows = App.filtering.historyRows();
+    var partFocus = s.part ? P.partOf(db, s.part) : null;
     var totalIn = 0;
     var totalOut = 0;
     rows.forEach(function (t) { if (t.type === "IN") totalIn += Number(t.qty); else totalOut += Number(t.qty); });
@@ -169,6 +176,7 @@
           '<button class="btn btn-ghost btn-sm" type="button" data-action="reset-history">' + icon("refresh") + "Reset</button>" +
         "</div>" +
       "</div>" +
+      (partFocus ? '<div class="history-focus"><span>' + icon("box") + "Showing history for <strong>" + esc(partFocus.name) + '</strong> <span class="mono" style="font-size:10px;color:var(--muted)">' + esc(partFocus.partNumber) + '</span></span><a class="btn btn-ghost btn-sm" href="#/history?reset=1">Clear filter</a></div>' : '') +
       '<div id="historyTable">' + historyTableHTML() + "</div>" +
     "</div>" +
     '<div class="summary-strip" style="margin-top:12px">' +
