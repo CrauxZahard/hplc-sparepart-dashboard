@@ -12,7 +12,7 @@
   <link rel="preload" href="assets/fonts/jetbrains-mono.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/app.css">
 </head>
-<body>
+<body class="simple-mode">
   <a class="skip-link" href="#view">Skip to content</a>
   <noscript><div style="padding:16px;background:#fffbeb;color:#78350f;border-bottom:1px solid #fde68a">This dashboard needs JavaScript enabled to load the inventory database and charts.</div></noscript>
 
@@ -95,26 +95,26 @@
         <div class="skel" style="width:36px;height:36px;border-radius:9px"></div>
       </header>
       <main class="content" id="view" tabindex="-1">
-        <div class="skel-page-head">
-          <div class="left">
-            <div class="skel skel-text sm" style="width:140px"></div>
-            <div class="skel skel-text xl" style="width:280px"></div>
-            <div class="skel skel-text" style="width:min(520px,100%);height:10px"></div>
+        <div class="simple-page">
+          <div class="simple-head">
+            <div>
+              <div class="skel skel-text xl" style="width:196px"></div>
+              <div class="skel skel-text sm" style="width:148px;margin-top:9px"></div>
+            </div>
+            <div class="skel skel-text" style="width:112px;height:30px;border-radius:9px"></div>
           </div>
-          <div class="actions"><div class="skel skel-btn"></div><div class="skel skel-btn"></div></div>
-        </div>
-        <div class="kpi-grid" style="margin-bottom:16px">
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-          <div class="skel-kpi"><div class="skel-top"><div class="skel skel-icon"></div><div class="skel skel-chip"></div></div><div class="skel skel-text sm" style="width:70%"></div><div class="skel skel-value"></div><div class="skel skel-text sm" style="width:55%"></div></div>
-        </div>
-        <div class="dash-grid">
-          <div class="panel span-8 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:160px;height:13px"></div><div class="skel skel-text sm" style="width:240px"></div></div></div><div class="skel skel-chart sm"></div></div>
-          <div class="panel span-4 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:120px;height:13px"></div><div class="skel skel-text sm" style="width:160px"></div></div></div><div class="skel skel-chart sm"></div></div>
-          <div class="panel span-12 skel-panel"><div class="skel-panel-head"><div class="skel-lines"><div class="skel skel-text" style="width:180px;height:13px"></div><div class="skel skel-text sm" style="width:280px"></div></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div><div class="skel-table-row"><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div><div class="skel skel-text"></div></div></div>
+          <div class="skel" style="height:48px;border-radius:12px;margin-bottom:12px"></div>
+          <div class="skel" style="height:38px;width:152px;border-radius:10px;margin-bottom:12px"></div>
+          <div class="simple-card">
+            <div class="skel-row" style="background:#fbfcfd;border-bottom:1px solid var(--line)"><div class="skel skel-text sm" style="width:90px;height:8px"></div><div class="skel skel-text sm" style="width:44px;height:8px"></div><div class="skel skel-text sm" style="width:52px;height:8px;margin-left:auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+        <div class="skel-row"><div><div class="skel skel-text" style="width:72%"></div><div class="skel skel-text sm" style="width:44%;margin-top:6px"></div></div><div class="skel skel-text" style="width:76%;margin-top:5px"></div><div class="skel skel-text" style="width:55%;margin:5px 0 0 auto"></div></div>
+          </div>
         </div>
       </main>
     </div>
@@ -133,6 +133,7 @@
   <script src="assets/views.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
   <script src="assets/views2.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
   <script src="assets/reports.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
+  <script src="assets/simple.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
   <script src="assets/interactions.js" onerror="(window.__hplcFailedScripts=window.__hplcFailedScripts||[]).push(this.src)"></script>
 
   <script>

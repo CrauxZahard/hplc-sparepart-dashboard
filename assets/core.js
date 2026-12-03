@@ -540,7 +540,7 @@
 
   function parseRoute() {
     var hash = global.location.hash.replace(/^#\/?/, "");
-    if (!hash) hash = "dashboard";
+    if (!hash) hash = "simple";
     var qIndex = hash.indexOf("?");
     var query = {};
     if (qIndex > -1) {

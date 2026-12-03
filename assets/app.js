@@ -22,6 +22,7 @@
   };
 
   var PAGE_TITLES = {
+    simple: "Sparepart",
     dashboard: "Dashboard",
     master: "Sparepart Master",
     "stock-in": "Stock In",
@@ -34,7 +35,7 @@
   };
 
   var NAV = [
-    { group: "Workspace", items: [{ page: "dashboard", label: "Dashboard", icon: "dashboard" }] },
+    { group: "Workspace", items: [{ page: "simple", label: "Tampilan ringkas", icon: "list" }, { page: "dashboard", label: "Dashboard", icon: "dashboard" }] },
     {
       group: "Operations",
       items: [
@@ -428,6 +429,7 @@
     var route = P.parseRoute();
     if (route.page === "category" && route.param) route.page = "categories";
     state.route = route;
+    document.body.classList.toggle("simple-mode", route.page === "simple");
     closeModal();
     var view = document.getElementById("view");
     var builder = App.views[route.page] || App.views.notfound;
@@ -599,7 +601,7 @@
         if (saved) db = saved;
         renderChrome();
       });
-      if (!global.location.hash) global.location.hash = "#/dashboard";
+      if (!global.location.hash) global.location.hash = "#/simple";
     } catch (err) {
       console.error(err);
       document.getElementById("view").innerHTML = '<div class="card" style="padding:28px;max-width:680px;margin:40px auto"><h1 style="font-size:20px">Unable to start the dashboard</h1><p style="margin-top:8px;font-size:12px;color:#64748b">' + esc(String(err.message || err)) + "</p></div>";
