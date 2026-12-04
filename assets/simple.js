@@ -6,7 +6,7 @@
      - which HPLC
      - how many
    plus a history tab. Everything else lives behind
-   "Tampilan lengkap".
+   "Full dashboard".
    ========================================================= */
 (function (global) {
   "use strict";
@@ -21,7 +21,7 @@
   App.partials = App.partials || {};
   App.state.simple = App.state.simple || { q: "", category: "all", tab: "stock", open: {} };
 
-  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
+  var MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
   function shortDate(iso) {
     var d = new Date(String(iso) + "T00:00:00");
@@ -83,15 +83,15 @@
     });
 
     if (!rows.length) {
-      return emptyState("Tidak ada sparepart yang cocok", "Coba kata kunci lain, atau pilih Semua.");
+      return emptyState("No spareparts match", "Try another keyword, or select All.");
     }
 
     var body = rows.map(function (p) {
       var cat = P.categoryOf(db, p.categoryId) || {};
       var qty = stock[p.id] || 0;
       var status = P.statusOf(qty, p.minStock);
-      var flag = status === "out" ? '<small class="simple-flag out">Habis</small>'
-        : status === "low" ? '<small class="simple-flag low">Menipis</small>'
+      var flag = status === "out" ? '<small class="simple-flag out">Out</small>'
+        : status === "low" ? '<small class="simple-flag low">Low</small>'
         : "";
       var open = !!s.open[p.id];
       var last = lastByPart[p.id];
@@ -110,17 +110,17 @@
         var d = last ? shortDate(last.date) : null;
         cells += '<tr class="simple-detail-row" id="' + esc(detailId) + '"><td colspan="3">' +
           '<div class="simple-detail"><div class="simple-detail-grid">' +
-            '<div><span>Nomor part</span><strong class="mono">' + esc(p.partNumber) + "</strong></div>" +
+            '<div><span>Part number</span><strong class="mono">' + esc(p.partNumber) + "</strong></div>" +
             '<div><span>HPLC</span><strong>' + esc(cat.shortName || "-") + "</strong></div>" +
-            '<div><span>Lokasi</span><strong>' + esc(p.equipment) + " &middot; " + esc(p.location) + "</strong></div>" +
-            '<div><span>Min / maks</span><strong>' + P.fmtNumber(p.minStock) + " / " + P.fmtNumber(p.maxStock) + " " + esc(p.unit) + "</strong></div>" +
-            '<div><span>Terakhir dipakai/diterima</span><strong>' + (d ? esc(d.day + " " + d.year) + " &middot; " + (last.type === "IN" ? "+" : "\u2212") + P.fmtNumber(last.qty) : "Belum ada") + "</strong></div>" +
-            '<div><span>Total terpakai</span><strong>' + P.fmtNumber(usage[p.id] || 0) + " " + esc(p.unit) + "</strong></div>" +
+            '<div><span>Location</span><strong>' + esc(p.equipment) + " &middot; " + esc(p.location) + "</strong></div>" +
+            '<div><span>Min / max</span><strong>' + P.fmtNumber(p.minStock) + " / " + P.fmtNumber(p.maxStock) + " " + esc(p.unit) + "</strong></div>" +
+            '<div><span>Last used / received</span><strong>' + (d ? esc(d.day + " " + d.year) + " &middot; " + (last.type === "IN" ? "+" : "\u2212") + P.fmtNumber(last.qty) : "None yet") + "</strong></div>" +
+            '<div><span>Total used</span><strong>' + P.fmtNumber(usage[p.id] || 0) + " " + esc(p.unit) + "</strong></div>" +
           "</div>" +
           '<div class="simple-detail-actions">' +
-            '<a href="#/history?part=' + esc(p.id) + '">Lihat riwayat</a>' +
-            '<a href="#/stock-out?part=' + esc(p.id) + '">Catat pemakaian</a>' +
-            '<a href="#/stock-in?part=' + esc(p.id) + '">Terima stok</a>' +
+            '<a href="#/history?part=' + esc(p.id) + '">View history</a>' +
+            '<a href="#/stock-out?part=' + esc(p.id) + '">Record usage</a>' +
+            '<a href="#/stock-in?part=' + esc(p.id) + '">Receive stock</a>' +
           "</div></div></td></tr>";
       }
       return cells;
@@ -128,9 +128,9 @@
 
     return '<div class="simple-card">' +
       '<table class="simple-table"><thead><tr>' +
-        "<th>Sparepart</th><th>HPLC</th><th class=\"num\">Jumlah</th>" +
+        "<th>Sparepart</th><th>HPLC</th><th class=\"num\">Quantity</th>" +
       "</tr></thead><tbody>" + body + "</tbody></table></div>" +
-      '<p class="simple-count">' + rows.length + " sparepart</p>";
+      '<p class="simple-count">' + rows.length + " spareparts</p>";
   }
 
   /* ---------------- history tab ---------------- */
@@ -148,7 +148,7 @@
     }).slice(0, 60);
 
     if (!rows.length) {
-      return emptyState("Belum ada riwayat", "Riwayat muncul setelah ada penerimaan atau pemakaian.");
+      return emptyState("No history yet", "Movements appear once a receipt or usage is recorded.");
     }
 
     var body = rows.map(function (t) {
@@ -168,9 +168,9 @@
 
     return '<div class="simple-card">' +
       '<table class="simple-table"><thead><tr>' +
-        "<th>Tanggal</th><th>Sparepart</th><th class=\"num\">Jumlah</th>" +
+        "<th>Date</th><th>Sparepart</th><th class=\"num\">Quantity</th>" +
       "</tr></thead><tbody>" + body + "</tbody></table></div>" +
-      '<p class="simple-count">' + rows.length + ' riwayat terbaru &middot; <a href="#/history">lihat semua</a></p>';
+      '<p class="simple-count">' + rows.length + ' most recent movements &middot; <a href="#/history">view all</a></p>';
   }
 
   function panelHTML() {
@@ -187,7 +187,7 @@
     var s = App.state.simple;
     var cats = db.categories;
 
-    var tabs = [["stock", "Stok"], ["history", "Riwayat"]].map(function (pair) {
+    var tabs = [["stock", "Stock"], ["history", "History"]].map(function (pair) {
       var active = s.tab === pair[0];
       return '<button type="button" role="tab" aria-selected="' + (active ? "true" : "false") +
         '" class="simple-tab' + (active ? " active" : "") + '" data-simple-tab="' + pair[0] + '">' +
@@ -196,7 +196,7 @@
 
     var chips = "";
     if (s.tab === "stock") {
-      var list = [{ id: "all", label: "Semua" }].concat(cats.map(function (c) {
+      var list = [{ id: "all", label: "All" }].concat(cats.map(function (c) {
         return { id: c.id, label: c.shortName };
       }));
       chips = '<div class="simple-chips" role="group" aria-label="Filter HPLC">' + list.map(function (c) {
@@ -210,18 +210,18 @@
     return '<div class="simple-page">' +
       '<header class="simple-head">' +
         "<div>" +
-          "<h1>Sparepart HPLC</h1>" +
-          "<p>" + db.spareparts.length + " sparepart &middot; " + cats.length + " jenis HPLC</p>" +
+          "<h1>HPLC Spareparts</h1>" +
+          "<p>" + db.spareparts.length + " spareparts &middot; " + cats.length + " HPLC types</p>" +
         "</div>" +
-        '<a class="simple-more" href="#/dashboard">Tampilan lengkap</a>' +
+        '<a class="simple-more" href="#/dashboard">Full dashboard</a>' +
       "</header>" +
 
       '<div class="simple-search">' + icon("search") +
         '<input type="search" id="simpleSearch" data-simple-search value="' + esc(s.q) +
-        '" placeholder="Cari sparepart atau nomor part" aria-label="Cari sparepart" autocomplete="off">' +
+        '" placeholder="Search sparepart or part number" aria-label="Search spareparts" autocomplete="off">' +
       "</div>" +
 
-      '<div class="simple-tabs" role="tablist" aria-label="Tampilan">' + tabs + "</div>" +
+      '<div class="simple-tabs" role="tablist" aria-label="View mode">' + tabs + "</div>" +
       chips +
       '<div id="simplePanel">' + panelHTML() + "</div>" +
     "</div>";

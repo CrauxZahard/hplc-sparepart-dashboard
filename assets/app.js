@@ -22,7 +22,7 @@
   };
 
   var PAGE_TITLES = {
-    simple: "Sparepart",
+    simple: "Spareparts",
     dashboard: "Dashboard",
     master: "Sparepart Master",
     "stock-in": "Stock In",
@@ -35,7 +35,7 @@
   };
 
   var NAV = [
-    { group: "Workspace", items: [{ page: "simple", label: "Tampilan ringkas", icon: "list" }, { page: "dashboard", label: "Dashboard", icon: "dashboard" }] },
+    { group: "Workspace", items: [{ page: "simple", label: "Simple view", icon: "list" }, { page: "dashboard", label: "Dashboard", icon: "dashboard" }] },
     {
       group: "Operations",
       items: [
