@@ -46,6 +46,20 @@ file in `assets/` changes:
 This guarantees a browser can never pair new HTML with an old cached stylesheet
 (the cause of an unstyled-but-functional page on a phone).
 
+## UI behavior
+
+- **Progressive disclosure** — the default `/simple` screen shows only
+  sparepart, HPLC and quantity. Tap a row to reveal part number, category,
+  location, min/max, last movement and quick actions; everything else stays
+  collapsed. Full tools live behind "Tampilan lengkap".
+- **Optimistic UI** — receiving/recording stock paints the expected new stock
+  and a "Saving..." state immediately, then commits to storage on the next
+  frame. A failed write rolls the preview back and shows the error. Repeated
+  submits are blocked while a transaction is pending.
+- **Perceived latency** — initial skeleton, route fade-in, instant filtered
+  feedback (`aria-busy` + dimming) and a 120–180 ms debounce instead of a long
+  wait. Animations respect `prefers-reduced-motion`.
+
 ## Scope & instruments
 
 Three separate HPLC instrument families are tracked independently. **Identical part numbers are never merged across categories** — each category keeps its own stock lines.

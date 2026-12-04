@@ -19,7 +19,7 @@
   var icon = H.icon;
 
   App.partials = App.partials || {};
-  App.state.simple = App.state.simple || { q: "", category: "all", tab: "stock" };
+  App.state.simple = App.state.simple || { q: "", category: "all", tab: "stock", open: {} };
 
   var MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"];
 
@@ -67,6 +67,12 @@
     var order = {};
     db.categories.forEach(function (c, i) { order[c.id] = i; });
     var variants = variantMap(db.spareparts);
+    var usage = P.usageMap(db);
+    var lastByPart = {};
+    db.transactions.forEach(function (t) {
+      var prev = lastByPart[t.partId];
+      if (!prev || t.date > prev.date || (t.date === prev.date && String(t.id) > String(prev.id))) lastByPart[t.partId] = t;
+    });
 
     var rows = db.spareparts.filter(function (p) {
       if (s.category !== "all" && p.categoryId !== s.category) return false;
@@ -87,14 +93,37 @@
       var flag = status === "out" ? '<small class="simple-flag out">Habis</small>'
         : status === "low" ? '<small class="simple-flag low">Menipis</small>'
         : "";
-      return "<tr>" +
+      var open = !!s.open[p.id];
+      var last = lastByPart[p.id];
+      var detailId = "simpleDetail-" + p.id;
+      var cells = "<tr class=\"simple-row\" data-simple-row=\"" + esc(p.id) + "\" tabindex=\"0\" role=\"button\" " +
+        'aria-expanded="' + (open ? "true" : "false") + '" aria-controls="' + esc(detailId) + '">' +
         '<td><span class="simple-name">' + esc(p.name) +
-        (variants[p.id] ? ' <span class="simple-variant">' + esc(variants[p.id]) + "</span>" : "") + "</span>" +
+        (variants[p.id] ? ' <span class="simple-variant">' + esc(variants[p.id]) + "</span>" : "") +
+        '</span><span class="simple-caret" aria-hidden="true">&#8250;</span>' +
         '<span class="simple-pn">' + esc(p.partNumber) + "</span></td>" +
         '<td><span class="simple-cat">' + esc(cat.shortName || "-") + "</span></td>" +
         '<td class="num"><span class="simple-qty ' + status + '">' + P.fmtNumber(qty) + "</span>" +
         '<span class="simple-unit">' + esc(p.unit) + "</span>" + flag + "</td>" +
         "</tr>";
+      if (open) {
+        var d = last ? shortDate(last.date) : null;
+        cells += '<tr class="simple-detail-row" id="' + esc(detailId) + '"><td colspan="3">' +
+          '<div class="simple-detail"><div class="simple-detail-grid">' +
+            '<div><span>Nomor part</span><strong class="mono">' + esc(p.partNumber) + "</strong></div>" +
+            '<div><span>HPLC</span><strong>' + esc(cat.shortName || "-") + "</strong></div>" +
+            '<div><span>Lokasi</span><strong>' + esc(p.equipment) + " &middot; " + esc(p.location) + "</strong></div>" +
+            '<div><span>Min / maks</span><strong>' + P.fmtNumber(p.minStock) + " / " + P.fmtNumber(p.maxStock) + " " + esc(p.unit) + "</strong></div>" +
+            '<div><span>Terakhir dipakai/diterima</span><strong>' + (d ? esc(d.day + " " + d.year) + " &middot; " + (last.type === "IN" ? "+" : "\u2212") + P.fmtNumber(last.qty) : "Belum ada") + "</strong></div>" +
+            '<div><span>Total terpakai</span><strong>' + P.fmtNumber(usage[p.id] || 0) + " " + esc(p.unit) + "</strong></div>" +
+          "</div>" +
+          '<div class="simple-detail-actions">' +
+            '<a href="#/history?part=' + esc(p.id) + '">Lihat riwayat</a>' +
+            '<a href="#/stock-out?part=' + esc(p.id) + '">Catat pemakaian</a>' +
+            '<a href="#/stock-in?part=' + esc(p.id) + '">Terima stok</a>' +
+          "</div></div></td></tr>";
+      }
+      return cells;
     }).join("");
 
     return '<div class="simple-card">' +
@@ -201,17 +230,38 @@
   /* ---------------- interactions ---------------- */
   var refresh = P.debounce(function () {
     var host = document.getElementById("simplePanel");
-    if (host) host.innerHTML = panelHTML();
-  }, 180);
+    if (host) {
+      host.innerHTML = panelHTML();
+      host.classList.remove("is-filtering");
+      host.removeAttribute("aria-busy");
+    }
+  }, 120);
 
   document.addEventListener("input", function (e) {
     var t = e.target;
     if (!t.matches || !t.matches("[data-simple-search]")) return;
     App.state.simple.q = t.value;
+    var host = document.getElementById("simplePanel");
+    if (host) {
+      host.classList.add("is-filtering");
+      host.setAttribute("aria-busy", "true");
+    }
     refresh();
   });
 
   document.addEventListener("click", function (e) {
+    var row = e.target.closest("[data-simple-row]");
+    if (row && !e.target.closest("a, button, input, select")) {
+      var id = row.getAttribute("data-simple-row");
+      App.state.simple.open[id] = !App.state.simple.open[id];
+      var host = document.getElementById("simplePanel");
+      if (host) {
+        host.innerHTML = panelHTML();
+        var again = host.querySelector('[data-simple-row="' + id + '"]');
+        if (again) again.focus();
+      }
+      return;
+    }
     var tab = e.target.closest("[data-simple-tab]");
     if (tab) {
       App.state.simple.tab = tab.getAttribute("data-simple-tab");
@@ -223,5 +273,13 @@
       App.state.simple.category = chip.getAttribute("data-simple-category");
       App.render();
     }
+  });
+
+  document.addEventListener("keydown", function (e) {
+    if (e.key !== "Enter" && e.key !== " ") return;
+    var row = e.target.closest && e.target.closest("[data-simple-row]");
+    if (!row) return;
+    e.preventDefault();
+    row.click();
   });
 })(window);

@@ -329,6 +329,51 @@
     }
   }
 
+  /* ---------------- optimistic submission ---------------- */
+  /* Paint the expected result immediately, then write to storage on the next
+     frame. If the write fails, roll the preview back and surface the error. */
+  function commitOptimistic(form, opts) {
+    if (form.dataset.pending === "1") return true;
+    form.dataset.pending = "1";
+    var button = form.querySelector("button[type=submit]");
+    var foot = form.querySelector(".form-foot-note");
+    var preview = document.getElementById(opts.previewId);
+    var oldNote = foot ? foot.innerHTML : "";
+    var oldButton = button ? button.innerHTML : "";
+    var oldPreview = preview ? preview.innerHTML : "";
+
+    if (preview && App.partials.impactPreview) {
+      preview.innerHTML = App.partials.impactPreview(opts.part, opts.optimisticStock, opts.qty, opts.type);
+    }
+    if (foot) foot.innerHTML = '<span class="pending-chip" role="status" aria-live="polite"><span class="spinner"></span>Saving transaction...</span>';
+    if (button) {
+      button.disabled = true;
+      button.classList.add("is-pending");
+      button.setAttribute("aria-busy", "true");
+      button.innerHTML = '<span class="spinner"></span>Saving...';
+    }
+
+    global.setTimeout(function () {
+      try {
+        var txn = opts.commit();
+        if (foot && foot.isConnected) foot.innerHTML = '<span class="saved-chip">' + icon("check") + "Saved " + esc(txn.id) + "</span>";
+      } catch (err) {
+        if (preview && preview.isConnected) preview.innerHTML = oldPreview;
+        if (foot && foot.isConnected) foot.innerHTML = oldNote;
+        fail(opts.errorInput, err.message);
+      } finally {
+        if (button && button.isConnected) {
+          button.disabled = false;
+          button.classList.remove("is-pending");
+          button.removeAttribute("aria-busy");
+          button.innerHTML = oldButton;
+        }
+        delete form.dataset.pending;
+      }
+    }, 170);
+    return true;
+  }
+
   /* ---------------- submit handlers ---------------- */
   function submitStockIn(form) {
     clearErrors(form);
@@ -347,25 +392,33 @@
     if (Number(data.qty) > 9999) return fail(qtyInput, "Quantity looks unrealistic. Enter 9999 or less.");
     if (!String(data.receivedBy || "").trim()) return fail(receivedInput, "Select who received the stock.");
 
-    try {
-      var part = P.partOf(db(), data.partId);
-      var txn = P.recordTransaction(db(), {
-        type: "IN",
-        date: data.date,
-        partId: data.partId,
-        qty: Number(data.qty),
-        receivedBy: String(data.receivedBy || "").trim(),
-        remarks: String(data.remarks || "").trim(),
-        userId: App.currentUser().id,
-        userName: App.currentUser().name
-      });
-      App.toast("Received " + txn.qty + " units. New stock level " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
-      var nextUrl = "#/stock-in?category=" + encodeURIComponent(part.categoryId);
-      if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
-      return true;
-    } catch (err) {
-      return fail(qtyInput, err.message);
-    }
+    var part = P.partOf(db(), data.partId);
+    var qty = Number(data.qty);
+    var current = P.stockMap(db())[part.id] || 0;
+    return commitOptimistic(form, {
+      part: part,
+      qty: qty,
+      type: "IN",
+      optimisticStock: current + qty,
+      previewId: "stockInPreview",
+      errorInput: qtyInput,
+      commit: function () {
+        var txn = P.recordTransaction(db(), {
+          type: "IN",
+          date: data.date,
+          partId: data.partId,
+          qty: qty,
+          receivedBy: String(data.receivedBy || "").trim(),
+          remarks: String(data.remarks || "").trim(),
+          userId: App.currentUser().id,
+          userName: App.currentUser().name
+        });
+        App.toast("Received " + txn.qty + " units. New stock level " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
+        var nextUrl = "#/stock-in?category=" + encodeURIComponent(part.categoryId);
+        if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
+        return txn;
+      }
+    });
   }
 
   function submitStockOut(form) {
@@ -392,30 +445,36 @@
     // Problem description is important for audit but shouldn't block urgent logging.
     var problem = String(data.problem || "").trim();
 
-    try {
-      var txn = P.recordTransaction(db(), {
-        type: "OUT",
-        date: data.date,
-        partId: data.partId,
-        qty: Number(data.qty),
-        equipmentId: data.equipmentId,
-        equipmentLocation: data.equipmentLocation,
-        technician: data.technician,
-        approvedBy: data.approvedBy,
-        reason: data.reason,
-        problem: problem,
-        remarks: String(data.remarks || "").trim(),
-        userId: App.currentUser().id,
-        userName: App.currentUser().name
-      });
-      App.toast("Used " + txn.qty + " units. Remaining stock " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
-      // Stay on stock-out with same category/equipment for fast consecutive logging
-      var nextUrl = "#/stock-out?category=" + encodeURIComponent(part.categoryId) + "&equipment=" + encodeURIComponent(data.equipmentId);
-      if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
-      return true;
-    } catch (err) {
-      return fail(qtyInput, err.message);
-    }
+    var qty = Number(data.qty);
+    return commitOptimistic(form, {
+      part: part,
+      qty: qty,
+      type: "OUT",
+      optimisticStock: Math.max(0, stock - qty),
+      previewId: "stockOutPreview",
+      errorInput: qtyInput,
+      commit: function () {
+        var txn = P.recordTransaction(db(), {
+          type: "OUT",
+          date: data.date,
+          partId: data.partId,
+          qty: qty,
+          equipmentId: data.equipmentId,
+          equipmentLocation: data.equipmentLocation,
+          technician: data.technician,
+          approvedBy: data.approvedBy,
+          reason: data.reason,
+          problem: problem,
+          remarks: String(data.remarks || "").trim(),
+          userId: App.currentUser().id,
+          userName: App.currentUser().name
+        });
+        App.toast("Used " + txn.qty + " units. Remaining stock " + txn.remainingStock + ". Record another or view history.", { title: txn.id + " recorded", duration: 6500 });
+        var nextUrl = "#/stock-out?category=" + encodeURIComponent(part.categoryId) + "&equipment=" + encodeURIComponent(data.equipmentId);
+        if (global.location.hash === nextUrl) App.render(); else App.navigate(nextUrl);
+        return txn;
+      }
+    });
   }
 
   /* ---------------- report rendering ---------------- */
@@ -898,36 +957,58 @@
     el.innerHTML = "<i></i>" + n + " item" + (n === 1 ? "" : "s");
   }
 
+  function setBusy(id, busy) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.classList.toggle("is-filtering", !!busy);
+    if (busy) el.setAttribute("aria-busy", "true");
+    else el.removeAttribute("aria-busy");
+  }
+
   var debouncedMaster = P.debounce(function () {
     refreshPartial("masterTable", "masterTable");
     updateMasterCount();
-  }, 220);
-  var debouncedHistory = P.debounce(function () { refreshPartial("historyTable", "historyTable"); }, 220);
-  var debouncedInventory = P.debounce(function () { refreshPartial("inventoryTable", "inventoryTable"); }, 220);
-  var debouncedReport = P.debounce(function () { renderReportPreview(); }, 260);
+    setBusy("masterTable", false);
+  }, 140);
+  var debouncedHistory = P.debounce(function () {
+    refreshPartial("historyTable", "historyTable");
+    setBusy("historyTable", false);
+  }, 140);
+  var debouncedInventory = P.debounce(function () {
+    refreshPartial("inventoryTable", "inventoryTable");
+    setBusy("inventoryTable", false);
+  }, 140);
+  var debouncedReport = P.debounce(function () {
+    renderReportPreview();
+    setBusy("reportPreview", false);
+  }, 180);
 
   App.onInput = function (e) {
     var t = e.target;
     if (t.matches("[data-master-search]")) {
       state().master.q = t.value;
       state().master.page = 1;
+      setBusy("masterTable", true);
       debouncedMaster();
       return;
     }
     if (t.matches("[data-inventory-search]")) {
       state().inventory.q = t.value;
       state().inventory.page = 1;
+      setBusy("inventoryTable", true);
       debouncedInventory();
       return;
     }
     if (t.matches("[data-history-search]")) {
       state().history.q = t.value;
       state().history.page = 1;
+      setBusy("historyTable", true);
       debouncedHistory();
       return;
     }
     if (t.matches("[data-report-filter]")) {
       state().reports[t.getAttribute("data-report-filter")] = t.value;
+      setBusy("reportPreview", true);
       debouncedReport();
       return;
     }
